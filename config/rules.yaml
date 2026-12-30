@@ -1,0 +1,106 @@
+version: "1.0"
+rules:
+  REQUIRED:
+    name: Mandatory values
+    description: Check mandatory values for procurement lines
+    enabled: true
+    severity: critical
+    fields: [schema]
+    parameters: {}
+    explanation: Supply a nonblank required value
+  TYPE:
+    name: Normalized types
+    description: Check normalized types for procurement lines
+    enabled: true
+    severity: critical
+    fields: [schema]
+    parameters: {}
+    explanation: Supply a valid finite value in the supported format
+  KEY:
+    name: Business identity
+    description: Check business identity for procurement lines
+    enabled: true
+    severity: critical
+    fields: [business_key]
+    parameters: {}
+    explanation: Provide every valid key component
+  QUANTITY:
+    name: Ordered quantity
+    description: Check ordered quantity for procurement lines
+    enabled: true
+    severity: critical
+    fields: [quantity]
+    parameters: {"fractional":true,"returns":false,"min":null,"max":null}
+    explanation: Use permitted positive quantities or configured returns
+  PRICE:
+    name: Purchase price
+    description: Check purchase price for procurement lines
+    enabled: true
+    severity: critical
+    fields: [unit_price]
+    parameters: {"allow_zero":false,"min":null,"max":null}
+    explanation: Use a permitted nonnegative unit price
+  CODE_FORMAT:
+    name: Code syntax
+    description: Check code syntax for procurement lines
+    enabled: true
+    severity: critical
+    fields: [currency, unit_of_measure]
+    parameters: {}
+    explanation: Use three currency letters or an alphanumeric unit
+  SUPPORTED:
+    name: Supported codes
+    description: Check supported codes for procurement lines
+    enabled: true
+    severity: critical
+    fields: [currency, unit_of_measure]
+    parameters: {"precision":{"INR":2,"USD":2,"EUR":2,"JPY":0},"units":["EA","KG","L","M","BOX"]}
+    explanation: Use a configured currency and unit
+  GROSS:
+    name: Gross arithmetic
+    description: Check gross arithmetic for procurement lines
+    enabled: true
+    severity: critical
+    fields: [quantity, unit_price, total_amount]
+    parameters: {"rounding":"ROUND_HALF_UP","tolerance":"0"}
+    explanation: Match rounded quantity times price
+  ADJUSTMENT:
+    name: Line adjustments
+    description: Check line adjustments for procurement lines
+    enabled: true
+    severity: critical
+    fields: [total_amount, discount_amount, tax_amount]
+    parameters: {}
+    explanation: Use nonnegative tax and discount within gross and nonnegative payable
+  DATE:
+    name: Order window
+    description: Check order window for procurement lines
+    enabled: true
+    severity: critical
+    fields: [order_date]
+    parameters: {"min":null,"max":null,"future_days":null}
+    explanation: Use an allowed order date
+  DELIVERY:
+    name: Delivery duration
+    description: Check delivery duration for procurement lines
+    enabled: true
+    severity: critical
+    fields: [delivery_days]
+    parameters: {}
+    explanation: Use nonnegative delivery days
+  CONFLICT:
+    name: Conflicting versions
+    description: Check conflicting versions for procurement lines
+    enabled: true
+    severity: critical
+    fields: [business_key]
+    parameters: {}
+    explanation: Resolve divergent versions before use
+  REPLAY:
+    name: Identical replay
+    description: Check identical replay for procurement lines
+    enabled: true
+    severity: informational
+    fields: [business_key]
+    parameters: {}
+    explanation: Retain audit evidence and skip repeated content

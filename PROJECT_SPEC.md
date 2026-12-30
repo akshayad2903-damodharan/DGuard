@@ -306,3 +306,69 @@ Test each phase as it is built. These are proposals pending approval.
 | 8 | Package local execution and document monitoring, recovery and a synthetic demo. |
 | 9 | Build the Streamlit dashboard and GitHub Actions tests. Verify parity with local decisions. |
 | 10 | With approval, deploy the synthetic demo to Streamlit Community Cloud within free-tier availability. Verify startup and sample results. |
+
+## 11. Phase 3 implementation contract
+
+The versioned policy in config/rules.yaml and the rule catalogue in README.md
+define deterministic validation. After ingestion, check required fields,
+types, keys, business limits, currency and unit compatibility, rounded gross,
+adjustments and date policy. Use an explicit reference date. Keep Bronze
+immutable and report all independent violations with skipped prerequisites.
+Decimal gross is rounded to configured currency precision before comparison.
+The default permits scheduled orders and excludes returns and free items.
+
+Within a scoped in-memory registry, collapse identical repeats for eligibility
+while retaining each audit record. Hold all conflicting versions without an
+independently reviewed reference. Finalize the registry session before using
+its candidates. No Silver writes or trusted history updates occur here.
+
+Report exclusive primary statuses separately from overlapping issues. Compare
+strictly earlier coverage using the same target population before and after
+filtering reference rows. Report candidate-only coverage separately.
+Full-sample diagnostics join unchanged labels only after validation. Count
+both conflict-group detection and legitimate counterparts held in error.
+The synthetic evaluation does not demonstrate production accuracy.
+
+## 12. Phase 4 statistical baseline
+
+The executable contract is config/statistics.yaml and the Phase 4 section of
+README.md. Replay by order day with a scoped registry, exclude same-day history
+and revoke conflicts prospectively. Delay historical availability through
+delivery when known. Screened training history is provisional. Reviewed history
+requires external evidence. Freeze admissions at the training boundary and
+retain rolling lookbacks. Do not infer trust from deterministic or statistical
+passes. Real arrival-time replay remains future work.
+
+Use compatible supplier-product then product price and quantity groups, and
+supplier fallback for delivery. Require both modified Z and IQR breaches per
+numerical signal, or a configured tolerance for zero dispersion. Assess
+supported rare relationships separately from novelty. Preserve missing evidence
+and fallback quality. The feature interface excludes hidden benchmark metadata.
+Use chronological validation for research comparisons and report insufficient
+cases, legitimate novelty costs and assessed-only metrics separately. The
+full novelty audit covers test cohorts but test anomaly metrics remain reserved.
+The completed-order benchmark is retrospective and cannot establish real-time
+order accuracy. No final routing, risk or model fitting is part of Phase 4.
+
+## 13. Phase 5 research implementation
+
+The Phase 5 comparison adds a rules-plus-forest arm to isolate the effect
+of ML, a quantity-conditioned statistical control and experimental union
+and intersection policies. See README.md for the feature contract, formulas,
+time assumptions, CLI and locked evaluation protocol. No policy here makes
+Silver or business risk decisions.
+
+The primary mode replicates Phase 4 retrospective evidence. Order-time
+comparison removes delivery before deterministic validation and historical
+screening. Keep the two modes separate. Fit preprocessing and forest only on
+eligible training data. Treat screened history as potentially biased provisional
+data. Fit the primary core model without selection by error labels. Calibrate
+the negated score_samples threshold on validation labels for maximum precision
+at recall >= 75 percent when achievable. Preserve abstentions and overlapping
+novelty costs. Version the ordered feature schema, configuration, package
+versions, source scope, training fingerprint and threshold in a trusted local
+manifest. Reload for scoring without retraining.
+
+Reserve original test detection metrics for Phase 7. Phase 4 exposed some
+test novelty behavior. The separate seed 73021 benchmark is locked for an
+additional one-shot chronological comparison after all policies are frozen.

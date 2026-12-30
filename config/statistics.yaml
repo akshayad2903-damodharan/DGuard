@@ -1,0 +1,18 @@
+version: "1.0"
+minimum: 20
+min_features: 2
+allow_warnings: false
+reference: screened
+freeze_after: "2024-05-25"
+product_fallback: true
+quantity_band: null
+relationship:
+  enabled: true
+  support: 40
+  rare_below: 0.025
+  min_supplier: 10
+features:
+  unit_price: {enabled: true, days: 365, z: 3.5, iqr: 1.5, absolute: 0.01, relative: 0.10}
+  quantity: {enabled: true, days: 730, z: 3.5, iqr: 1.5, absolute: 0, relative: 0.25}
+  delivery_days: {enabled: true, days: 730, z: 3.5, iqr: 1.5, absolute: 2, relative: 0.20}
+relationship_days: 730

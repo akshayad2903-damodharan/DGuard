@@ -1,0 +1,19 @@
+version: "1.0"
+schema_version: "1.0"
+mode: order
+features: core
+training: eligible
+minimum_numeric: 2
+transform: signed_log1p
+missing: training_median
+threshold: 0.60
+target_recall: 0.75
+band: 100
+artifact: phase5_order
+forest:
+  random_state: 42
+  n_estimators: 200
+  max_samples: 256
+  max_features: 1.0
+  contamination: auto
+  bootstrap: false

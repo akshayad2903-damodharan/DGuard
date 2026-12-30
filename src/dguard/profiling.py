@@ -7,20 +7,21 @@ import pandas as pd
 from .schema_mapping import load
 
 
-def history(rows, keys, minimum):
+def history(rows, keys, minimum, allowed=None):
     dated = defaultdict(list)
-    for row in rows:
+    for index, row in enumerate(rows):
         group = tuple(row.get(k) for k in ("supplier_id", "product_id", "currency", "unit_of_measure"))
         key = tuple(row.get(k) for k in keys)
         if row.get("order_date") and None not in group + key:
-            dated[row["order_date"]].append((group, key))
+            dated[row["order_date"]].append((group, key, allowed is None or allowed[index]))
     seen = defaultdict(set)
     counts = Counter()
     for day in sorted(dated):
-        for group, key in dated[day]:
+        for group, key, eligible in dated[day]:
             counts[len(seen[group]) - int(key in seen[group])] += 1
-        for group, key in dated[day]:
-            seen[group].add(key)
+        for group, key, eligible in dated[day]:
+            if eligible:
+                seen[group].add(key)
     sufficient = sum(n for size, n in counts.items() if size >= minimum)
     return dict(minimum=minimum, prior_counts=dict(sorted(counts.items())),
                 unavailable=len(rows) - sum(counts.values()), sufficient=sufficient,
