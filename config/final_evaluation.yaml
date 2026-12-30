@@ -1,0 +1,79 @@
+version: "1.0"
+questions:
+  - Do critical integrity rules prevent confirmed errors reaching Silver?
+  - Can statistics detect otherwise valid suspicious lines?
+  - Does forest improve detection or workload over statistics?
+  - Does hybrid improve alert quality, workload and selective acceptance relative to both?
+  - What suspicious acceptances do uncertainty holds prevent and at what cost?
+  - Does the frozen method replicate under seed 73021?
+  - How does evidence availability change order versus retrospective results?
+  - What happens for legitimate novelty and sparse history?
+datasets:
+  original: [synthetic, synthetic, 42]
+  independent: [locked-73021, locked-73021, 73021]
+organization: demo
+reference: "2025-12-31"
+bootstrap_seed: 7081
+draws: 1000
+design: |
+  Use unchanged stored chronological train/validation/test assignments (approximately 70/15/15 by day,
+  keeping duplicate groups together). Only test is scored for final performance. Use split and original
+  generated day for membership and integrity checks only. Original 7523 reserved rows have prior Phase 4
+  novelty exposure. No validation or test data added to history. No model or threshold changes.
+  Original forest artifacts have source-specific compatibility requirements. Do not transfer if scope
+  or source mismatch. For independent replication use its own training end, frozen core eligible training
+  policy, median imputation, seed 42, 200 trees, subsample 256, no bootstrap, all features, auto contamination.
+  Transfer each original mode's absolute threshold without recalibration. Never inspect scores to select models.
+  Order mode is primary. Report retrospective separately for completed orders. Use the same modes and
+  test rows across policies. Use frozen projected validation, date-ordered reference replay and screening,
+  exact and compatible fallback groups, strictly earlier data and prospective conflict revocations.
+  Exclude critical failures, unresolved conflicts, warnings and replays from candidate learning.
+  Keep all rows for operations. No hidden labels or generated dates supplied as features.
+  Use a private ledger per dataset and mode. No unsafe control is physically routed.
+populations: |
+  Structural positive = confirmed injected error on all test rows, prediction = Quarantine. Count held
+  legitimate conflict counterparts as false positives. Contextual positive = suspicious label among
+  deterministic passes. Require identical eligible records. Include unassessed positives as misses.
+  Compare raw no contextual signal, statistical alert, ML alert, OR, AND, and frozen risk threshold 55.
+  Add the same non-anomaly holds from frozen policy to each raw detector for operational comparisons,
+  report raw-only separately. Exclude uncertainty from anomaly hits. Evaluate observed final routes.
+  Counterfactuals only: remove validation by passing every row, remove all uncertainty from hybrid,
+  remove confidence floor only, remove trust floor only, remove both adequacy floors, remove unseen veto,
+  and drop statistical or ML signal using raw other detector plus shared safeguards. Keep null evidence
+  blocked for single-floor ablations. No live routing changes.
+metrics: |
+  TP/FP/TN/FN count predicted versus actual positives/negatives. Prevalence=P/N, accuracy=(TP+TN)/N,
+  precision=TP/(TP+FP), recall=TP/P, specificity=TN/Nnegative, balanced accuracy=mean(recall,specificity),
+  FNR=FN/P, FPR=FP/Nnegative, F1=2TP/(2TP+FP+FN), MCC=phi correlation. Zero denominators null.
+  Primary paired endpoints: contextual precision, recall, F1, FPR, flags per input, suspicious accepted
+  per suspicious and suspicious fraction in Silver. Secondary: other confusion metrics, coverage, costs,
+  continuous ranking metrics, subgroups, throughput. AP=sum of recall increases times precision and
+  ROC area by trapezoids on scored rows only for continuous S, negated score_samples, fused risk.
+  Report common scored intersection for ranking comparisons. No invented binary AUCs.
+  Budget = statistical alert count on intersection, stable descending ties in source order. Recall target
+  = statistical hits there, include entire crossing tie. Curves from distinct scores. Selective diagnostics
+  accept lowest risk first among rows free of uncertainty blocks, show suspicious fraction vs coverage.
+  Workload=physical flags + quarantine. Report logical flags including suppressed replays. Legitimate
+  acceptance and suspicious protection use own label totals. Correct contextual alerts per 100 anomaly
+  reviews=100*precision, false per hit=FP/TP. Operational yield counts confirmed errors quarantined and
+  suspicious anomaly alerts divided by human workload. Record conservation by ID sets and physical counts.
+  Evidence coverage = complete required inputs among eligible. Compare absolute differences and relative
+  changes against statistics and forest. Prespecified targets 40% precision, >=75% recall (80% desirable),
+  >=50% F1, FPR <2%, zero error release, complete conservation and fewer unnecessary reviews.
+uncertainty: |
+  Paired nonoverlapping seven-day order-period clusters anchored at test start, 1000 replacement draws
+  per dataset-mode using seed 7081. Percentile 2.5/97.5 intervals on contextual metrics and paired
+  differences, workload and suspicious acceptance. Ignore undefined replicates. Approximate conditional
+  on fitted models and simulated series, not significance tests. No assumption of independent suppliers.
+subgroups: |
+  Overlapping eligible legitimate events bulk, seasonal, price_change, new_supplier, new_product,
+  all novelty and derived new_pair, sparse exact price (<20), compatible fallback, unsupported
+  price/quantity or missing model. Report alert, hold, acceptance and coverage. Also report incompatible
+  deterministic codes. Suspicious types as stored, allow overlap. Tabulate statistical/ML intersections.
+  First matching test line by source position for each of correct accept, true alert, false alert,
+  suspicious accept, confirmed quarantine, unseen entity, insufficient evidence and disagreement.
+  Use separate fixture replay if absent. Report missing cases. No business justifications inferred.
+integrity: |
+  Preserve results including failures. Use phase6_lock and seven independent hashes. Additional fixture
+  robustness uses existing and new pytest tests. Measure wall time, incremental stages and peak working
+  set where possible. Compare performance without claiming scale extrapolation. No post-test calibration.

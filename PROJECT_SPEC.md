@@ -398,3 +398,25 @@ training and validation only. Phase 4 had inspected some original test novelty.
 Keep seed 73021 separate for one-shot synthetic evaluation. Actual arrival
 events, distributed publication, authenticated review and corrected-version
 release remain outside this implementation.
+
+## Phase 7 | Completed frozen evaluation
+
+The one-shot evaluation is complete. Preserve config/final_evaluation.yaml and the local
+registration under reports/final_evaluation/20261230T170543Z. Reproduce with
+.\.venv\Scripts\python.exe scripts\evaluate_final.py from the inner repository using
+the retained private inputs listed in README.md. Keep run directories isolated.
+Label fields may enter metric computation only after physical scoring and reconciliation.
+Use split membership and generated day only for partition construction and checks.
+Seed 42 (34976/7501/7523) had prior novelty exposure. Seed 73021 (34955/7472/7573)
+used new compatible training-only fits with unchanged original thresholds. Neither
+test set is available for future model selection. Scope prevents direct model transfer.
+
+All confirmed structural errors were quarantined and all IDs conserved. Contextual
+hybrid recall was 70.37% and 74.44% at order time, 71.30% and 72.18% retrospectively
+(original then replication). Precision remained below 12%. Under shared uncertainty
+holds hybrid required fewer reviews than statistics but released more suspicious lines.
+Report detector hits separately from uncertainty and quarantine. Retain the frozen
+methodology and failed targets. Require a fresh development protocol and independent
+population for redesign. Synthetic evidence does not establish enterprise readiness.
+Restrict access to all local evidence, including replicated artifacts and reports.
+Git exclusions provide no authentication, encryption or protection from folder sync.

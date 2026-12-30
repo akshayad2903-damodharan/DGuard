@@ -554,3 +554,42 @@ Reviewer identity is supplied, not authenticated. Events never modify the origin
 decision, publish corrections, retrain models or admit trusted history.
 Critical failures require correction, fresh validation and explicit reconciliation
 of the old business key. Automatic release of corrected versions is not implemented.
+
+## Phase 7 | Final research evaluation
+
+The local report is reports/final_evaluation/20261230T170543Z/FINAL_RESEARCH_REPORT.md.
+The manifest indexes outputs, environment, hashes, partitions, model settings and timings.
+Read comparisons.csv for detector metrics on deterministic passes and operations.csv for
+decisions across all rows. Uncertainty holds protect releases without earning detection credit.
+
+From the inner DGuard repository in PowerShell, use the existing editable environment
+(Python 3.12.10, Pillow 13.0.0 for charts, dependency versions in manifest.json).
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts\evaluate_final.py
+```
+
+The second command reproduces the evaluation in a new timestamp folder. Keep the original
+protocol.json and protocol.sha256, both private datasets and label files, benchmark lock,
+original trusted model artifacts and Phase 5 evaluation summaries in place. A checkout
+alone lacks these ignored inputs. Preserve file bytes including line endings. The command
+checks the registration, runs isolated routing, trains only new replica artifacts, verifies
+repeated publication, computes paired metrics and generates local charts and tables.
+Treat repeat runs as reproduction of known outcomes. No tuning on either test set.
+
+| Test and mode | Hybrid precision | Recall | F1 | FPR | Flags | Suspicious in Silver |
+|---|---:|---:|---:|---:|---:|---:|
+| Original order | 7.14% | 70.37% | 12.96% | 13.69% | 1590 | 32 |
+| Original retrospective | 11.32% | 71.30% | 19.54% | 8.35% | 1276 | 27 |
+| 73021 order | 8.75% | 74.44% | 15.65% | 14.18% | 1697 | 34 |
+| 73021 retrospective | 11.88% | 72.18% | 20.40% | 9.77% | 1412 | 34 |
+
+Original reserved data had Phase 4 novelty exposure. Seed 73021 replicates the
+method with training-only fitting and transferred thresholds because source and scope
+block direct transfer. Both are synthetic. The hybrid reduced flags versus statistics
+under shared vetoes while releasing more suspicious lines. All confirmed errors were
+blocked. Legitimate bulk purchases remain costly. No real arrival timestamps or enterprise
+validation are available. Protect local raw records, audit evidence, models and reports
+with access controls. Git exclusions do not encrypt files or prevent OneDrive sync.
+Load only trusted local joblib files. Do not publish these artifacts.
