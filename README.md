@@ -405,3 +405,152 @@ thresholds first. Construct history and fit using only that seed's chronological
 training records with its own training boundary. Apply the frozen thresholds
 without retuning and evaluate the final chronological test once. Report
 original and independent results separately. Neither replaces real validation.
+
+## Phase 6 local reliability gate
+
+Use the existing Python 3.12 environment from the checkout root. No extra
+packages are needed. A cold start keeps structurally valid rows for review.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_pipeline.py --file C:\private\incoming.csv --organization acme --dataset orders --reference 2026-03-31 --history C:\private\history.csv --model-config C:\private\orders_model.yaml --decision-config config\decision.yaml
+.\.venv\Scripts\python.exe scripts\run_pipeline.py --file data\decision_validation.csv --history data\synthetic\orders.csv --organization demo --dataset synthetic --reference 2024-12-31
+.\.venv\Scripts\python.exe scripts\run_pipeline.py --file data\decision_demo.csv --history reports\ml\local_demo\history.csv --organization demo --dataset local --reference 2024-01-23 --mode retrospective --model-config reports\ml\local_demo\local.yaml
+.\.venv\Scripts\python.exe scripts\evaluate_decisions.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+The two local demo commands use ignored files already prepared in this workspace.
+The 7,501-row file is the validation split exported in original CSV order.
+The 28-row fixture appends a replay, wrong gross, bulk case and unseen product
+to the Phase 5 local demo. Identical requests return their existing manifest.
+Evaluation reads saved development outcomes only, checks source and configuration
+identity and writes a new timestamped reports/decision_research directory.
+The original synthetic history file is needed for its Phase 5 batch fingerprint.
+Only dated rows through training cutoff enter history. Do not run live scoring
+on the original full benchmark or the locked benchmark during development.
+
+### Processing and policy
+
+run_pipeline defaults to order mode. Explicitly pass --mode retrospective
+for completed orders. Use --sheet for XLSX. CSV and JSON use the same
+canonical aliases. Use the Python run(..., explicit=...) argument for custom
+incoming header mappings. Use a compatible model trained separately as
+described in Phase 5. Supply its original history bytes, scope and sheet.
+New records should follow the training cutoff. The CLI never fits or updates
+a model. If no compatible model and history are available, validation and
+context still run, with model evidence unavailable. Use the private audit
+report to diagnose missing or incompatible references before production use.
+A model mismatch with the requested mode is a configuration error.
+
+Pipeline stages are ingestion, Bronze capture, normalization, scoped validation,
+chronological history, contextual features, batch forest inference, scores,
+decision, explanation, reconciliation and staged publication. Order mode
+projects away delivery before validation, signature comparison and historical
+eligibility. Original Bronze retains supplied fields. Retrospective mode needs
+observed delivery dates within the reference horizon. The benchmark assumes
+order-day arrival. Future conflicts revoke evidence prospectively. Previously
+computed feature evidence is preserved. Within an unpublished batch a later
+conflict can block both versions at publication. A previously published Silver
+row is never silently replaced or recalled. Investigate later conflicts manually.
+
+### Scores version 1.0
+
+All indices range from 0 to 100. They express policy, not calibrated probabilities.
+Missing scores serialize as null. Each audit records complete, partial or
+unavailable status, limitations and original evidence. Let clip bound to [0,100].
+
+- Quality Q = 100 times (1 minus weighted failed fraction). Count each applicable
+  rule once. Critical, warning and informational penalties are 1, 0.5 and 0.
+  Required, type, key, gross and conflict weights are two, other checks one.
+  Exclude disabled checks, absent optional delivery and unavailable prerequisites.
+  A key failure already explained by a missing/type check is not charged twice.
+  No applicable checks means unavailable. Critical findings always override Q.
+- Statistics S = clip(50 times the largest available feature strength).
+  For numeric features take the smaller of absolute modified Z divided by its
+  threshold and distance from median divided by distance to the directional
+  IQR fence. Stable baselines use absolute change divided by tolerance.
+  Supported rare share strength is 2 minus share divided by rarity threshold.
+  A supported non-rare relationship contributes zero. Missing evidence is
+  excluded. An insufficient aggregate assessment has no S.
+- Model M = clip(50 + 50 times (negative score_samples minus stored threshold)
+  divided by 0.10). This fixed monotone scale uses no incoming batch quantiles.
+  Both the raw score and its negation are retained. The manifest identifies
+  the model version, active columns, training policy and calibration.
+- Combined anomaly A = 0.30 S + 0.70 M. Risk R = max(100-Q,A). Correlated
+  signals do not become independent probabilities. Missing required evidence
+  leaves A, R and trust unavailable. Critical failures set R to 100 and block trust.
+- Confidence C = 100 times (sum of feature credits plus one for usable ML)
+  divided by (enabled features plus one). Supported features earn min(count/20,1)
+  times 1 for an exact group or 0.8 for fallback. Unsupported features earn no
+  adequacy credit. Source, currency and unit compatibility and configured windows
+  govern eligibility. Agreement adds no confidence. C is unavailable for exclusions.
+- Trust T = (100-R) C / 100. This measures suitability for automatic acceptance,
+  not supplier reputation or confirmed correctness.
+
+Critical validation or unresolved conflict means Quarantine. An identical replay
+is Flag with audit-only suppression unless a critical failure overrides it.
+Review warnings, unknown supplier/product identities, missing required price,
+quantity, aggregate statistics or model evidence, C below 60, R at least 55
+or T below 25. All other rows qualify for Silver, including some single-detector
+alerts below the combined threshold. A statistical alert alone never quarantines.
+Review reasons distinguish anomaly threshold breaches from uncertainty alone.
+High priority means quarantine or R at least 70. Medium means unavailable risk,
+R at least 40, warning or detector disagreement. Other reviews are low.
+No cross-currency amount ranking is used. The flagged queue budget of 846 is
+a reporting assumption only. No rows are promoted or dropped to fit it.
+
+### Selection and freeze
+
+Use the same development population per mode. Rules, statistics, forest, either
+and both are raw alert controls without uncertainty overrides. Compare complete
+policies with weighted thresholds 45/50/55, maximum at 55, agreement bonus 10
+at 50, rank at 50 (12.5 per detector crossing each 25/50/65/80 tier), provisional
+risk 0.4(100-Q)+0.3S+0.3M at 30 and alternative trust min(100-R,C) at 50.
+Require structural recall, then at least 75% contextual anomaly recall and
+minimize total flags among qualifying decision policies. Both modes selected
+weighted 55 using validation labels. Budget and equal-recall diagnostics rank
+by risk and do not relax mandatory holds. Count insufficient detections as
+misses. Training comparisons are in-sample. Do not use validation selection
+metrics as generalization estimates. Neither policy meets every aspiration.
+
+config/phase6_lock.yaml records LF-normalized source hashes and local model
+fingerprints, active columns, cutoffs and thresholds. Preserve policies and
+training settings for Phase 7. Phase 4 already examined some original test
+novelty. The separate seed 73021 benchmark remains synthetic. Only its file
+digests were verified during Phase 6. Do not select policies on either test set.
+
+### Storage and review
+
+Output is reports/decisions/<scope hash>/<batch hash>/. Inspect summary.json
+and manifest.json, then audit.jsonl, context.jsonl, bronze.jsonl, silver.jsonl,
+flagged.jsonl, quarantine.jsonl, replay.jsonl, queue.jsonl and ledger.jsonl.
+JSON lines use decimal strings and ISO dates. Join by record_id. Bronze preserves
+parsed originals, not the source file bytes. Archive those separately. Counts
+must reconcile. Physical flagged rows exclude replay-only holds. The queue
+contains flagged work, ordered by priority then descending risk. Quarantine
+is a separate investigation queue. Batch ingestion rejections appear under
+reports/decisions/failures. Configuration failures stop before publication.
+
+The local single-writer lock and same-directory pending rename prevent ordinary
+partial publication. Read only completed batch directories. An interruption
+can leave a private .pending directory or stale writer.lock. Check the process,
+manifest and files before any authorized recovery. Preserve published ledgers.
+A scope-wide key ledger suppresses repeats across files and holds changed
+versions. Configuration changes cannot overwrite an existing source batch.
+There is no distributed transaction manager, external recall or access-control
+service. Use trusted directories only. Git ignore does not prevent cloud sync.
+Keep private checkouts, reports and model files in approved storage.
+
+Use the scope and batch hashes printed by the command and the full record ID.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\review.py --scope $scope --batch-id $batch --record-id $record --reviewer analyst01 --disposition further_evidence --reason "Request purchase agreement"
+```
+
+Other dispositions are confirmed_legitimate, confirmed_error and
+correction_required. --correction accepts a private JSON object file.
+A new immutable-by-convention event under reviews/ links to the original version.
+Reviewer identity is supplied, not authenticated. Events never modify the original
+decision, publish corrections, retrain models or admit trusted history.
+Critical failures require correction, fresh validation and explicit reconciliation
+of the old business key. Automatic release of corrected versions is not implemented.

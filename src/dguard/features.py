@@ -104,7 +104,7 @@ def sample(r, c, duration):
                   + max(0, duration or 0), r["deterministic"], r["status"], enhanced, data, support)
 
 
-def extract(batch, config, cutoff, reference, stream, history_batch=None):
+def extract(batch, config, cutoff, reference, stream, history_batch=None, outcomes=None, timings=None):
     import json
     stats = policy()
     stats["freeze_after"] = cutoff
@@ -133,6 +133,8 @@ def extract(batch, config, cutoff, reference, stream, history_batch=None):
     def capture(history, outcome, result):
         if outcome.record_id not in targets:
             return
+        if outcomes is not None:
+            outcomes.append(outcome)
         if outcome.eligible:
             result["band"] = conditioned(history, outcome, Decimal(str(config["band"])))
         item = sample(result, config, outcome.record.normalized.get("delivery_days"))
@@ -143,7 +145,7 @@ def extract(batch, config, cutoff, reference, stream, history_batch=None):
                 seen[outcome.scope] = item
         samples.append(item)
         stream.write(json.dumps(result, default=str, separators=(",",":"))+"\n")
-    for _ in analyze(replace(target, records=records), reference=reference, config=stats, observer=capture):
+    for _ in analyze(replace(target, records=records), reference=reference, config=stats, observer=capture, timings=timings):
         pass
     if len(samples) != len(target.records):
         raise ValueError("Context count mismatch")

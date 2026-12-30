@@ -372,3 +372,29 @@ manifest. Reload for scoring without retraining.
 Reserve original test detection metrics for Phase 7. Phase 4 exposed some
 test novelty behavior. The separate seed 73021 benchmark is locked for an
 additional one-shot chronological comparison after all policies are frozen.
+
+## 14. Phase 6 decision contract
+
+The default gate assesses orders without future delivery information.
+Retrospective assessment is explicit. Reuse versioned Phase 5 artifacts and
+compatible training history without retraining. The README Phase 6 section
+and config/decision.yaml define score formulas, controls and audit contracts.
+Quality is weighted structural compliance. Unusualness combines bounded
+statistical and forest signals. Risk is the larger of structural concern and
+unusualness. Confidence measures scoped available evidence. Trust discounts
+the inverse of risk by confidence. Scores are policy indices only.
+
+Quarantine critical failures and conflicts. Preserve identical replays in
+a separate audit disposition. Hold uncertainty, unresolved warnings, unseen
+entities and inadequate evidence. Require confidence >= 60, trust >= 25 and
+risk < 55 for automatic acceptance. Weighted 30% statistical and 70% forest
+evidence was selected separately in both modes at the validation recall floor
+of 75%, minimizing flags among eligible decision candidates. Budget affects
+prioritization only. Preserve original parsed records and reconcile all IDs
+before publishing a local batch. Append reviewer events without automatic release.
+
+Use config/phase6_lock.yaml as the pre-Phase-7 policy record. Phase 6 compared
+training and validation only. Phase 4 had inspected some original test novelty.
+Keep seed 73021 separate for one-shot synthetic evaluation. Actual arrival
+events, distributed publication, authenticated review and corrected-version
+release remain outside this implementation.

@@ -1,0 +1,28 @@
+version: "1.0"
+score_version: "1.0"
+default_mode: order
+required: [unit_price, quantity, statistics, model]
+mandatory: [REQUIRED, TYPE, KEY, CONFLICT]
+severity: {critical: 1, warning: 0.5, informational: 0}
+weights: {REQUIRED: 2, TYPE: 2, KEY: 2, QUANTITY: 1, PRICE: 1, CODE_FORMAT: 1, SUPPORTED: 1, GROSS: 2, ADJUSTMENT: 1, DATE: 1, DELIVERY: 1, CONFLICT: 2}
+stat_scale: 50
+ml_width: 0.10
+fallback_credit: 0.8
+minimum_confidence: 60
+minimum_trust: 25
+trust_method: product
+risk_method: maximum
+ml_weight: 0.7
+agreement_bonus: 10
+priority: {medium: 40, high: 70}
+review_budget: 846
+recall_floor: 0.75
+warnings: flag
+missing: flag
+model_unavailable: flag
+replay: suppress
+flag_unseen: true
+output: decisions
+modes:
+  order: {fusion: weighted, review: 55}
+  retrospective: {fusion: weighted, review: 55}

@@ -1,0 +1,40 @@
+models:
+  phase5:
+    columns:
+    - price
+    - volume
+    - share
+    - duration
+    cutoff: '2024-05-25'
+    sha256: ac0af9bd6ad66a0da057db93d752760145412a67d41f3786f22f6e923339e840
+    threshold: 0.5505371474348619
+    training_fingerprint: 23e75e24cdd2fae87c4dcbbcc530c81d613b370cbaec49a08b1f4a7bda9c4858
+  phase5_order:
+    columns:
+    - price
+    - volume
+    - share
+    cutoff: '2024-05-25'
+    sha256: 8d57bd9552ba54f181dfd83f0d8c3c016704d6201da0a55832064737bc586f11
+    threshold: 0.5215070412375148
+    training_fingerprint: e719835bc5d8a0707b71ed5489922bddbc1ae86f14280017a436a479790f0664
+scope: development selection for Phase 7
+source_sha256_lf:
+  config/decision.yaml: 1cbabe16f4dd0a0209e5e36e863018d3457008c8a56d482f89d823cdd813fb0a
+  config/model.yaml: 1a911127abd7e0ea28f6a584fe2c201afe147575cade4158574036f50b079427
+  config/model_order.yaml: f2abfd693bfab8f28ecf76283e37987c42f49351f3f66e759e169707c7f3e5f7
+  config/rules.yaml: a8d640c80f208191a03c3f00daff2838c41ff23953dbb7eaf47047e7ba4ddf25
+  config/schema.yaml: 22921e1f2434e7eb9ff622b7ff65b7cc1739b0fe94402c05018cddf0a731bb9c
+  config/statistics.yaml: e1f5e252a92f11adcd07f28fb411331574321b2b6f1c531b856bf732a226017e
+  src/dguard/contextual.py: 31a61cc549d777caa8bf7a57a48e3f0fc4d7f3b96c21623454d96933dbda548d
+  src/dguard/decision_metrics.py: 5e05a3b385972d5f6df16e8594305d1ef2f4e0e88ee3df3f3a252da7f74da165
+  src/dguard/decisions.py: 4895cde14dd5f9233a20e22a00dc13e3e152053699af58bb405fff04eb5219f2
+  src/dguard/features.py: 849d020df8e6561d3218e078a4fe95868fffffdbb5bc90c8dfdff41183ea04c3
+  src/dguard/history.py: 7de45d225d76b39914c901383bf7c79f894712d001409afe4d77f7fdfebbedcd
+  src/dguard/ml_model.py: 7929bbecc498b55c3e1b2a21aaf9a8804acebe88ce6e47409fce54a7e7c1bc6c
+  src/dguard/pipeline.py: 4847b324e056bdebda011c5179e06154228706ae87512c6850564e672f8375ca
+  src/dguard/routing.py: 635d4265a1c6a5882e40c3c5080c91b0640728f66f05892b43f64d4e49541993
+  src/dguard/scoring.py: c58449f11d4fbe8c7a661cd8ff10159f10a4ba756f2d1fe3f2dbc166350ba15a
+  src/dguard/statistics.py: de43c7581f8427b367b3eccb141f4ddb7dd0b596cf059022c6ccacf99a2dae33
+  src/dguard/validation.py: 872b7f31f4e716340d94fceea70e70ad3ccdbaa8cfa696cb72ddfccb3f888106
+version: '1.0'

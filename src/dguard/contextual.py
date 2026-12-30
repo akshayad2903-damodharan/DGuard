@@ -107,7 +107,7 @@ def feature_vector(result, *, retrospective=False):
     return vector
 
 
-def analyze(batch, *, reference, config=None, reviewed_ids=(), rules=None, schema=None, observer=None):
+def analyze(batch, *, reference, config=None, reviewed_ids=(), rules=None, schema=None, observer=None, timings=None):
     history = History(policy() if config is None else config)
     if history.config["reference"] == "reviewed" and not reviewed_ids:
         raise ValueError("Provide independently reviewed record IDs for reviewed history")
@@ -120,8 +120,13 @@ def analyze(batch, *, reference, config=None, reviewed_ids=(), rules=None, schem
     for r in batch.records:
         days[r.normalized.get("order_date")].append(r)
     for day in sorted(days, key=lambda d: d.toordinal() if d else 4000000):
+        if timings is not None:
+            from time import perf_counter
+            started = perf_counter()
         outcomes = validate(replace(batch, records=days[day]), reference=reference,
                             registry=registry, schema=schema, config=rules)
+        if timings is not None:
+            timings["validation"] += perf_counter()-started
         for o in outcomes:
             result = assess(history, o)
             if day and o.status == "conflict":
