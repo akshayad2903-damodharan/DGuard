@@ -2,11 +2,15 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+import os
 import re
 
 import yaml
 
-CONFIG = Path(__file__).resolve().parents[2] / "config"
+_package = Path(__file__).resolve().parent
+_defaults = _package / "defaults"
+CONFIG = Path(os.environ.get("DGUARD_CONFIG", _defaults if _defaults.is_dir()
+                             else _package.parents[1] / "config")).resolve()
 
 
 def load(name):

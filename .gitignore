@@ -1,4 +1,6 @@
 # Local environments and Python outputs
+.dguard/
+demo/
 .venv*/
 venv/
 env/

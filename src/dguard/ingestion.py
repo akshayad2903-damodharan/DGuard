@@ -91,6 +91,21 @@ def parse(data, ext, sheet, limits):
     return list(headers), rows, None
 
 
+def bounded_read(stream, limit):
+    """Avoid a limit-sized allocation on every small file. Probe past the cap."""
+    chunks = []
+    remaining = limit + 1
+    while remaining:
+        chunk = stream.read(min(remaining, 65536))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        remaining -= len(chunk)
+    if chunks and isinstance(chunks[0], str):
+        return "".join(chunks).encode()
+    return b"".join(chunks)
+
+
 def ingest(source, *, organization, dataset, filename=None, sheet=None,
            schema=None, explicit=None, settings=None):
     try:
@@ -108,13 +123,11 @@ def ingest(source, *, organization, dataset, filename=None, sheet=None,
             raise Reject("File and row limits must be positive")
         if path:
             with path.open("rb") as stream:
-                data = stream.read(size + 1)
+                data = bounded_read(stream, size)
         else:
             if hasattr(source, "seek"):
                 source.seek(0)
-            data = source.read(size + 1)
-            if isinstance(data, str):
-                data = data.encode()
+            data = bounded_read(source, size)
         if not data:
             raise Reject("Empty file")
         if len(data) > size:
@@ -132,6 +145,8 @@ def ingest(source, *, organization, dataset, filename=None, sheet=None,
         return Result(None, ["Provide UTF-8 CSV or JSON"])
     except OSError:
         return Result(None, ["Cannot read file. Check path and permissions"])
+    except MemoryError:
+        raise
     except Exception as error:
         # Third-party workbook parsers expose many exception types and may echo cells.
         return Result(None, [f"Check file structure and configuration ({type(error).__name__})"])

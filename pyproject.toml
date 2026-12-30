@@ -4,17 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dguard"
-version = "0.1.0"
-description = "Context-aware data reliability gate for B2B procurement"
+version = "0.2.0"
+description = "Local context-aware reliability checks for B2B procurement data"
+readme = "README.md"
 requires-python = ">=3.12"
-
-dependencies = ["pandas==3.1.2", "numpy==2.6.0", "PyYAML==6.0.5", "openpyxl==3.1.5", "scikit-learn==1.10.0", "joblib==1.6.0"]
+dependencies = [
+    "pandas==3.1.2", "numpy==2.6.0", "PyYAML==6.0.5", "openpyxl==3.1.5",
+    "scikit-learn==1.10.0", "joblib==1.6.0", "scipy==1.18.1",
+]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest==9.2.0"]
+research = ["Pillow==13.0.0"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[project.scripts]
+dguard = "dguard.cli:main"
+
+[tool.setuptools]
+packages = ["dguard", "dguard.defaults"]
+package-dir = {dguard = "src/dguard", "dguard.defaults" = "config"}
+
+[tool.setuptools.package-data]
+"dguard.defaults" = ["*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
