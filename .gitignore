@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.streamlit/secrets.toml
+data/bronze/
+data/silver/
+data/flagged/
+data/quarantine/
+models/
+*.db
+*.sqlite3
