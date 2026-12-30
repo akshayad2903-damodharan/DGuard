@@ -12,3 +12,4 @@ data/quarantine/
 models/
 *.db
 *.sqlite3
+/DGuard/
