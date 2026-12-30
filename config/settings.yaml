@@ -1,0 +1,15 @@
+max_bytes: 33554432
+max_records: 100000
+max_uncompressed_bytes: 134217728
+min_history: 20
+synthetic:
+  transactions: 50000
+  suppliers: 100
+  products: 200
+  categories: 10
+  departments: 8
+  warehouses: 5
+  months: 24
+  seed: 42
+  rate: 0.04
+  ratios: [0.70, 0.15, 0.15]

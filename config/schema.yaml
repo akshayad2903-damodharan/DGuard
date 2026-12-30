@@ -1,0 +1,16 @@
+version: "1.0"
+business_key: [purchase_order_id, line_item_id]
+required: [purchase_order_id, line_item_id, supplier_id, product_id, order_date, quantity, unit_price, total_amount]
+conditional: [currency, unit_of_measure]  # Required unless supplied in defaults
+defaults: {}
+optional: [product_category, department, warehouse, region, delivery_days, discount_amount, tax_amount]
+# Gross line amount = quantity * unit_price before separate discount and tax.
+# Net payable = total_amount - discount_amount + tax_amount.
+decimal_fields: [quantity, unit_price, total_amount, discount_amount, tax_amount]
+aliases:
+  supplier_id: [vendor_id, vendor_code, supplier_code]
+  product_id: [item_code, item_id, product_code]
+  unit_price: [price_per_unit, item_cost]
+  quantity: [order_qty, units]
+  purchase_order_id: [po_id]
+  unit_of_measure: [uom]

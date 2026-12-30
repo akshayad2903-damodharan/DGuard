@@ -53,7 +53,7 @@ DGuard aims to identify such contextual anomalies before the data moves into the
 
 Can contextual ML-based anomaly detection complement deterministic data-quality validation to improve the reliability of B2B procurement data before it reaches downstream systems?
 
-The central experiment will compare two approaches:
+The central experiment will compare three approaches:
 
 ### Approach A — Traditional Rules Only
 
@@ -63,7 +63,11 @@ Deterministic Data-Quality Rules
 ↓
 Decision
 
-### Approach B — Rules + Contextual ML
+### Approach B — Rules + contextual statistics
+
+Apply historical comparisons to valid lines using the same review budget as C.
+
+### Approach C — Rules + contextual statistics + Isolation Forest
 
 Procurement Data
 ↓
@@ -136,170 +140,169 @@ Accept / Flag / Quarantine
 
 ---
 
-## 5. DGuard Architecture
+## 5. Input contract and validation
 
-DGuard operates as a reliability gate between the Bronze and Silver layers.
+Support CSV, Excel and JSON ingestion. Use configurable schema mapping and
+column aliases to translate each source into canonical fields. Preserve original
+headers and hold batches with ambiguous mappings or missing required fields.
 
-### High-Level Architecture
+Start with local batches of ordinary purchase order lines. Bronze keeps the original
+input unchanged. Silver receives accepted lines only. Returns and amendments remain outside the initial contract.
+The Phase 2 schema defines gross total_amount as quantity times unit_price
+before separate tax and discount amounts. Synthetic bulk pricing is already
+reflected in unit_price. Synthetic taxes and separate discounts are zero.
+Use exact decimal amounts. Source-specific rounding and checks belong to Phase 3.
 
-```text
-Source Systems
-      ↓
-    Bronze
-      ↓
-┌─────────────────────────────┐
-│           DGuard            │
-│                             │
-│  1. Data Quality Engine     │
-│  2. Contextual Features     │
-│  3. ML Anomaly Detection    │
-│  4. Risk / Trust Engine     │
-│  5. Decision Engine         │
-│  6. Explainability          │
-└──────────────┬──────────────┘
-               ↓
-       ┌───────┼────────┐
-       ↓       ↓        ↓
-    ACCEPT    FLAG   QUARANTINE
-       ↓       ↓        ↓
-    Silver   Review  Investigation
----
+- Require source, order ID and line ID as a composite key. Multiple lines per order
+  are normal. Keep IDs as strings to preserve leading zeros.
+- Require supplier, product, order date, quantity, unit of measure, unit price,
+  currency and line amount. Capture arrival time and batch ID. Use only fields
+  known on arrival. Actual delivery days are unavailable when ordering.
+- Check headers before processing. Hold unreadable batches or missing required
+  columns with a batch error. Never publish partial results.
+- Check blanks, valid dates, supported codes and finite positive quantities and
+  prices. Compare line amount with quantity times price using decimal arithmetic
+  and the agreed currency rounding rule. Document supported units, currencies
+  and rounding before ingestion.
+- Detect duplicates within and across batches. Record identical replays without
+  writing twice. Quarantine conflicting versions for investigation. Preserve
+  prior decisions and alert reviewers if a published line is affected.
 
-## 7. Technology Stack
+### Phase 2 foundation
 
-DGuard will use a Python-based technology stack.
+The editable package reads config/schema.yaml and config/settings.yaml.
+Within an organization and dataset, the default business key is order plus
+line. Bronze IDs identify a source snapshot and its logical rows independently
+of business keys. Keep rejected files separate from successful batches with
+field-level conversion issues. See README.md for formats and limitations.
 
-| Technology | Purpose |
+The synthetic benchmark uses seeded supplier networks, randomly selected
+injections and an evaluation-only label file. Split on original day before
+corruption, targeting 70/15/15, keeping all ties together. The profiling
+histogram counts distinct earlier comparable keys excluding the current key.
+It measures potential coverage only. Never use this unreviewed history as a
+training baseline. Do not supply labels, generated dates, actual delivery
+outcomes or record IDs to an order-time model.
+
+## 6. Context and Isolation Forest
+
+Freeze a reference snapshot before each batch. Start with reviewed, valid history.
+Use only earlier order dates with evidence available before the batch arrived.
+Exclude the current batch, unresolved cases and known errors. Admit new examples
+after review. Late arrivals must obey both dates. Version every snapshot.
+
+1. Compare prices within supplier, product, currency and unit. If history is
+   sparse, try the same product, currency and unit across comparable suppliers.
+   Record the fallback. Never pool incompatible units or currencies.
+2. As a starting experiment require 20 distinct historical orders per group.
+   Compute median price and quantity and their median absolute deviations
+   (MAD, the typical distance from the median). Measure signed deviations
+   divided by MAD. If MAD is zero, use percentage change from a positive
+   median with a separately validated threshold. Avoid division by zero.
+3. Check whether bulk discounts explain price differences. Validate quantity
+   bands on past data before using them. Show historical sample size and scope.
+   For example, ₹8,900 against a ₹1,000 median is 8.9 times typical price.
+   This warrants investigation if above the chosen threshold.
+4. Train Isolation Forest on valid historical rows with complete, past-only
+   features such as price and quantity ratios to their respective medians.
+   Exclude raw IDs, labels and future outcomes. Fix the random seed and save
+   feature order, training cutoff, library version and model version.
+   Use negative score_samples so higher means more unusual. This score ranks
+   observations and gives no probability of error. Set review thresholds on
+   validation data. Avoid assuming a fixed fraction of bad records.
+
+## 7. Decisions and explanations
+
+Apply the first matching outcome to each new line after batch and replay checks.
+
+| Condition | Outcome | Destination |
+|---|---|---|
+| Hard validation failure or conflicting key | Quarantine | Investigation |
+| Unknown supplier, insufficient comparable history or required scoring unavailable | Flag | Review with explicit reason |
+| Statistical threshold or enabled model threshold reached | Flag | Review |
+| All required checks passed | Accept | Silver |
+
+Run rules alone as the baseline. Require context in B and C and the model only
+in C. During cold start, bootstrap reviewed history before enabling context.
+If review volume exceeds capacity, hold excess cases and report the backlog.
+Never quarantine solely on a model score. For unknown suppliers, show
+product comparisons as supporting evidence only. Never infer trust from missing
+history or treat a new supplier as an error.
+
+The final system must provide five explainable scores. Quality summarizes
+deterministic checks. Anomaly measures unusualness. Risk estimates review
+priority based on severity and potential impact. Trust summarizes verified
+historical reliability. Confidence describes the strength of available evidence
+including sample size and comparison scope. Mark unsupported scores unavailable.
+Document inputs, scales and versions, validate cutoffs on historical examples
+and never let a score override a hard failure.
+
+Record batch and line keys, all reason codes, observed and expected values,
+group, count, scores, cutoffs, versions and final route. Explain statistical
+comparisons separately from the model score. Log reviewer, time and resolution.
+Release approved flags once. Revalidate corrections as linked revisions.
+Reconcile input counts against the three routes plus replays before publication.
+
+## 8. Proposed architecture and free tools
+
+Use one local Python command and small modules under src/dguard/. Keep training
+separate from batch scoring. Pass explicit inputs between modules.
+
+| Module | Responsibility |
 |---|---|
-| Python | Core application and ML pipeline |
-| Pandas | Data processing and feature engineering |
-| Scikit-learn | Machine learning and anomaly detection |
-| FastAPI | REST API for DGuard |
-| Streamlit | Monitoring and visualization interface |
-| Pytest | Automated testing |
-| Git | Version control |
-| GitHub | Remote repository and collaboration |
-| GitHub Actions | CI/CD and automated testing |
+| pipeline | Read Bronze, coordinate checks, reconcile and publish once |
+| validation | Contract, duplicates and business rules |
+| context | Historical snapshots, group selection and statistics |
+| model | Offline fitting and versioned Isolation Forest scoring |
+| decisions | Ordered policy, reason codes and review records |
+| evaluation | Replay identical batches and compare outcomes |
 
-### Development Principle
+Use Python standard library files and decimal arithmetic, pytest for tests,
+pandas for grouped statistics when needed and scikit-learn for Isolation Forest.
+Use Git locally. Keep private data in approved storage outside the checkout.
+Use synthetic examples for tests. Local execution must remain free.
+The final release requires a Streamlit dashboard for batch outcomes, scores,
+reasons and review queues, plus GitHub Actions for automated tests within
+free usage limits. Target free online deployment of the synthetic demo on
+Streamlit Community Cloud, subject to available free-tier resources. If capacity
+is unavailable, document the pending deployment and keep local execution working.
+FastAPI remains optional. Publish only with explicit approval.
 
-Technologies will be introduced only when they become necessary for a specific phase.
+## 9. Evaluation strategy
 
-The project will not add technologies simply to increase the size of the technology stack.
+Split by time into training, validation and untouched final test periods.
+Keep order lines together and prevent duplicate leakage across splits.
+Rebuild historical features as of each batch. Tune history requirements,
+thresholds and review capacity on validation only. Freeze settings before testing.
 
-Additional technologies such as databases, cloud platforms, distributed processing frameworks, or orchestration tools may be considered later if they provide a clear technical benefit.
+Compare A, B and C on the same lines. Include reviewed normal orders, legitimate
+bulk discounts, new suppliers, malformed lines and plausible price errors.
+Report injected synthetic errors separately from independently reviewed cases.
+Review a sample of accepts to find missed issues. Keep unknown labels separate.
 
----
+Report precision (share of alerts confirmed wrong), recall (share of known
+errors caught), false flags per 1,000 valid lines, review volume, context
+coverage and missed errors reaching Silver. Break down by supplier and history
+availability. Compare B and C on valid lines at matched review volume.
+Retain Isolation Forest for the three-way research evaluation. Enable it for
+live decisions only if it catches additional confirmed errors within the
+agreed false alert and workload limits. Recheck coverage and alert rates
+over time. Investigate shifts before retraining.
 
-## 8. Development Roadmap
+## 10. Implementation roadmap
 
-### Phase 0 — Foundation
+Test each phase as it is built. These are proposals pending approval.
 
-- Finalize project scope
-- Define the problem
-- Document architecture
-- Define the procurement domain
-- Establish project specification
-- Set up Git and GitHub
-
-### Phase 1 — Project Setup
-
-- Python environment
-- Virtual environment
-- Project structure
-- Dependency management
-- `.gitignore`
-- Initial Git workflow
-
-### Phase 2 — Procurement Data Foundation
-
-- Define procurement dataset
-- Data ingestion
-- Bronze-layer representation
-- Data profiling
-- Identify relevant historical relationships
-
-### Phase 3 — Data Quality Engine
-
-- Schema validation
-- Missing-value checks
-- Duplicate detection
-- Data-type validation
-- Business rules
-- Quality scoring
-
-### Phase 4 — Contextual Anomaly Engine
-
-- Contextual feature engineering
-- Historical behavioural features
-- Select anomaly-detection approach
-- Train the initial model
-- Evaluate anomaly results
-- Persist the model if required
-
-### Phase 5 — Intelligence Layer
-
-- Risk scoring
-- Trust scoring
-- Explainability
-- Accept / Flag / Quarantine decisions
-- Human-review workflow
-
-### Phase 6 — API Layer
-
-- FastAPI setup
-- Validation endpoint
-- Batch processing
-- Structured responses
-- Error handling
-
-### Phase 7 — Monitoring Interface
-
-- Streamlit setup
-- Batch overview
-- Quality metrics
-- Trust/risk scores
-- Detected anomalies
-- Quarantined records
-- Historical trends
-
-### Phase 8 — Testing
-
-- Unit tests
-- Integration tests
-- API tests
-- Data-quality tests
-- ML pipeline tests
-
-### Phase 9 — CI/CD and Deployment
-
-- GitHub Actions
-- Automated testing
-- Build workflow
-- Deployment
-- Environment configuration
-
-### Phase 10 — Evaluation and Documentation
-
-- Rules-only baseline
-- Rules + ML comparison
-- Performance evaluation
-- Architecture documentation
-- Technical decisions
-- Final README
-- Demo preparation
-
----
-
-## 9. Evaluation Strategy
-
-DGuard will be evaluated by comparing two approaches.
-
-### Approach A — Rules Only
-
-```text
-Procurement Data
-      ↓
-Data Quality Rules
-      ↓
-Decisiong
+| Phase | Deliverable and completion check |
+|---|---|
+| 0 | Review specification, repository and ignore rules. Stop for approval. |
+| 1 | Confirm working root and environment, define package and run a smoke test. |
+| 2 | Agree input contract and build synthetic batches with chronological splits. Verify lossless Bronze ingestion. |
+| 3 | Implement rules and replay handling. Prove invalid lines cannot reach Silver. |
+| 4 | Build contextual statistics. Test sparse groups, zero MAD and future data exclusion. |
+| 5 | Train Isolation Forest offline. Verify repeatable scores and missing model handling. |
+| 6 | Integrate all five scores, explanations, decisions and review logs. Test precedence, reconciliation and safe retries. |
+| 7 | Compare A, B and C on held-out data. Document whether ML earns inclusion. |
+| 8 | Package local execution and document monitoring, recovery and a synthetic demo. |
+| 9 | Build the Streamlit dashboard and GitHub Actions tests. Verify parity with local decisions. |
+| 10 | With approval, deploy the synthetic demo to Streamlit Community Cloud within free-tier availability. Verify startup and sample results. |
