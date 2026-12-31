@@ -8,13 +8,13 @@ and output path. dguard.demo.run(home) returns initialization and assessment dic
 dguard.doctor.diagnose(home) returns blocking checks and optional warnings. Use these
 objects directly. The CLI is a presenter. Never parse terminal output in a dashboard.
 
-For later UI work, ingest and map headers through ingestion.ingest and schema_mapping.
+The Streamlit workspace uses ingestion.parse, schema_mapping and dashboard.resolution for private uploads.
 The frozen pipeline delegates validation, historical features, model scoring and
 decision policy to existing modules. Read audit.jsonl by ID for five scores,
 score_status, reasons, explanations and evidence. Use silver.jsonl, flagged.jsonl,
 quarantine.jsonl and replay.jsonl for dispositions. queue.jsonl and routing.review
 support reviewer actions. Show research aggregates separately from live data.
-Protect exports using the security guide. No dashboard or deployment is included.
+Protect exports using the security guide. The [dashboard](DASHBOARD.md) includes [private calibration](REFERENCE.md). Hosting requires separate setup.
 
 The adapter scopes legacy module paths under a process lock and restores them on
 exit. Use one isolated worker per private workspace. Never mix direct pipeline,

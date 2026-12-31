@@ -45,6 +45,7 @@ datasets/
 *.db*
 *.sqlite*
 models/
+references/
 *.joblib
 *.pkl
 artifacts/

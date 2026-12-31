@@ -169,6 +169,9 @@ def compatibility(batch,mode,reference):
         scope = {k:batch.metadata[k] for k in ("organization","dataset")}
         if list(scope.values())==list(demo.SCOPE.values()) or info["scope"]!=list(scope.values()):
             return None,None
+        from .reference import calibrated
+        if not calibrated(info):
+            return None,None
         boundary = date.fromisoformat(info["cutoff"])
         if (boundary>reference or info["config"]!=cfg or info["packages"]!=ml_model.versions()
                 or info["contracts"]!=ml_model.contract() or not 0<info["threshold"]<=1

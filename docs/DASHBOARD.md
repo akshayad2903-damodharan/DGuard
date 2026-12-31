@@ -87,8 +87,8 @@ Order-time removes delivery information before scoring. Retrospective requires
 completed orders. Only a trusted operator can provision DGUARD_HISTORY (exact training
 file, recognized headers and first sheet for XLSX) and DGUARD_MODELS (private parent
 of trusted versioned bundles) before launching. See [security](SECURITY.md).
-A metadata match enables that source. Final compatibility and inference checks remain
-in the pipeline. No model upload or training from submissions is available. Without
+A compatible calibrated manifest enables that source. Final compatibility and inference checks remain
+in the pipeline. Model uploads are disabled. [Reference Intelligence](REFERENCE.md) supports explicit private training on earlier historical files. Assessment submissions never retrain the model. Without
 compatible resources, use No history. Valid lines are held when evidence is missing.
 The training/sample synthetic scope is reserved. Reset after a batch to change its
 published mapping or settings only after retaining evidence. For persistent replay

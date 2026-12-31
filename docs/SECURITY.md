@@ -11,8 +11,10 @@ Never run demo in an untrusted existing directory. Joblib deserialization execut
 trusted Python content. Never accept a supplied pickle, bundle, configuration,
 manifest or workspace as an upload. File hashes detect corruption but an attacker
 with write access can replace both file and hash. Verify provenance independently.
-The CLI accepts no model upload. External assessment uses only the administrator's
-DGUARD_MODELS path. A foreign scope is checked before loading. The frozen loader
+The CLI accepts no model upload. External CLI assessment uses the administrator's
+DGUARD_MODELS path. The local dashboard can also activate a privately trained
+[reference](REFERENCE.md). Protect its key and the assessment summary export,
+which can contain the full key. A foreign scope is checked before loading. The frozen loader
 checks package versions, configuration, feature order, model integrity and feature
 count. The pipeline also checks the exact historical source and cutoff. A missing
 or incompatible model blocks automatic release. A changed demo fails integrity

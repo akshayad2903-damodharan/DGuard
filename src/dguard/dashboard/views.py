@@ -260,6 +260,9 @@ def explain(work,key=None):
                          for k,v in features.items()])),hide_index=True)
     with model:
         st.subheader("Evidence and score availability")
+        if work.result.get("reference_version"):
+            from .intelligence import calibration_summary
+            calibration_summary(json.loads((work.folder/"manifest.json").read_bytes())["model"])
         theme.bars({k.title():a["scores"][k] for k in svc.SCORES},100)
         st.json(dict(statistics=e["context"]["status"],forest=e["status"],score=e["anomaly_score"],
                     threshold=e["threshold"],signals=a["signals"],limitations=a["limitations"],availability=a["score_status"]))

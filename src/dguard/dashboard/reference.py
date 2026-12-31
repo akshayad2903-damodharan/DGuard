@@ -1,6 +1,8 @@
 """Private, immutable reference bundles. Never accept uploaded models."""
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
+from dataclasses import replace
+import math
 from hashlib import sha256
 import json
 import os
@@ -19,8 +21,32 @@ def config(mode):
     return ml_model.configuration(CONFIG/demo.MODES[mode])
 
 
-def threshold(cfg):
-    return load("phase6_lock")["models"][cfg["artifact"]]["threshold"]
+def policy():
+    try:
+        rate = float(os.environ.get("DGUARD_ALERT_RATE","0.05"))
+    except ValueError:
+        rate = 0
+    if not 0.0002 <= rate < 1:
+        raise ValueError("DGUARD_ALERT_RATE must be at least 0.0002 and below one.")
+    return dict(version="historical-tail-v1",target=rate,minimum=max(100,math.ceil(1/rate)),
+                method="inclusive top scores, exclude ties exceeding budget",date_fraction=0.2)
+
+
+def calibrate(scores, settings):
+    values = sorted(float(x) for x in scores)
+    n = len(values)
+    if n < settings["minimum"] or not all(0 < x <= 1 for x in values) or values[0]==values[-1]:
+        raise ValueError("Limited calibration evidence. Supply more varied comparable history.")
+    # The scorer uses >=. Place the boundary above the largest excluded score.
+    budget = math.floor(n*settings["target"])
+    if budget < 1:
+        raise ValueError("Limited calibration evidence for this alert budget.")
+    boundary = math.nextafter(values[-budget-1], math.inf)
+    alerts = sum(x>=boundary for x in values)
+    if not alerts:
+        raise ValueError("Limited calibration evidence. Highest scores are tied beyond the alert budget.")
+    return dict(policy=settings,threshold=boundary,count=n,alerts=alerts,rate=alerts/n,
+                distribution={str(q):values[round((n-1)*q/100)] for q in (0,25,50,75,90,95,99,100)})
 
 
 def screen(parsed, options, mode):
@@ -41,38 +67,60 @@ def screen(parsed, options, mode):
         if days>date.today().toordinal():
             raise ValueError("Future delivery in history. Use completed records.")
         cutoff = date.fromordinal(days)
+    settings = policy()
+    days = sorted(set(dates))
+    split = days[len(days)*4//5]
+    end = split-timedelta(days=1)
+    # A later conflict must never revoke a training example retroactively.
+    early = replace(batch,records=[r for r in batch.records if r.normalized.get("order_date")
+                                   and r.normalized["order_date"]<split])
     with open(os.devnull,"w") as sink:
-        rows = features.extract(batch,cfg,cutoff,cutoff,sink)
+        past = features.extract(early,cfg,end,cutoff,sink) if early.records else []
+        full = features.extract(batch,cfg,cutoff,cutoff,sink)
+    rows = past+[r for r in full if not r.day or r.day>=split]
     reasons = Counter()
+    training, calibration = [], []
     for r in rows:
         if r.deterministic!="passed":
             reasons[r.deterministic]+=1
         elif r.conflicted:
             reasons["conflicting key"]+=1
-        elif not ml_model.eligible(r,cfg):
+        elif not r.day or not ml_model.eligible(r,cfg):
             reasons["insufficient prior evidence"]+=1
+        elif r.day>=split:
+            calibration.append(r)
+        elif r.available>end.toordinal():
+            reasons["delivery after training cutoff"]+=1
         elif cfg["training"]!="eligible" and r.statistical!="normal":
             reasons["screened out"]+=1
-    eligible = len(rows)-sum(reasons.values())
+        else:
+            training.append(r)
+    eligible = len(training)+len(calibration)
     stats = dict(total=len(rows),eligible=eligible,excluded=dict(reasons),minimum=cfg["forest"]["max_samples"],
                  first=str(min(dates)),last=str(max(dates)),cutoff=str(cutoff),mode=mode,
                  suppliers=len({r.get("supplier_id") for r in records}-{None}),
                  products=len({r.get("product_id") for r in records}-{None}),
                  pairs=len({(r["supplier_id"],r["product_id"]) for r in records if r.get("supplier_id") and r.get("product_id")}))
+    stats.update(training=len(training),calibration=len(calibration),policy=settings,
+                 training_end=str(end),calibration_start=str(split))
     return dict(stats=stats,options=options,source=parsed[0],ext=parsed[1],sheet=parsed[-1],
-                batch_id=batch.metadata["batch_id"],rows=rows)
+                batch_id=batch.metadata["batch_id"],rows=training,calibration=calibration)
 
 
 def train(draft):
     svc.require_local()
     s = draft["stats"]
-    if s["eligible"]<s["minimum"]:
+    if s["training"]<s["minimum"]:
         raise ValueError("Too few eligible records. Add earlier comparable orders.")
+    if s["calibration"]<s["policy"]["minimum"]:
+        raise ValueError("Limited calibration evidence. Add more recent eligible historical orders.")
     cfg = config(s["mode"])
     start = perf_counter()
-    model, info = ml_model.fit(draft["rows"],cfg,date.fromisoformat(s["cutoff"]))
+    model, info = ml_model.fit(draft["rows"],cfg,date.fromisoformat(s["training_end"]))
+    cal = calibrate(ml_model.scores(draft["calibration"],model,info),s["policy"])
+    cal.update(start=s["calibration_start"],end=s["last"],training_end=s["training_end"])
     info.update(scope=list(draft["options"]["scope"]),source_batch=draft["batch_id"],
-                threshold=threshold(cfg),reference=s["cutoff"],training_seconds=perf_counter()-start)
+                threshold=cal["threshold"],calibration=cal,cutoff=s["cutoff"],reference=s["cutoff"],training_seconds=perf_counter()-start)
     return model,info
 
 
@@ -98,12 +146,29 @@ def save(draft, trained):
             ml_model.save(model,info)
         (folder/"source").write_bytes(draft["source"])
         meta = {k:draft[k] for k in ("options","stats","ext","sheet","batch_id")}
+        meta["calibration"] = info["calibration"]
         meta["files"] = {p.relative_to(folder).as_posix():digest(p) for p in folder.rglob("*") if p.is_file()}
         index = folder/"reference.json"
         index.write_text(json.dumps(meta),encoding="utf8")
         version = digest(index)
         folder.rename(root/version)
     return version
+
+
+def calibrated(info):
+    """Check persisted policy without substituting the current environment setting."""
+    cal = info.get("calibration")
+    if not cal:
+        return False
+    policy_info = cal["policy"]
+    count = cal["count"]
+    return (policy_info["version"]=="historical-tail-v1"
+            and 0.0002<=policy_info["target"]<1
+            and count>=max(100,policy_info["minimum"])
+            and 0<cal["alerts"]<=math.floor(count*policy_info["target"])
+            and cal["rate"]==cal["alerts"]/count
+            and cal["training_end"]<cal["start"]<=cal["end"]<=info["cutoff"]
+            and 0<cal["threshold"]<=1 and info["threshold"]==cal["threshold"])
 
 
 def open_version(version, *, metadata_only=False):
@@ -122,9 +187,14 @@ def open_version(version, *, metadata_only=False):
             if digest(folder/name)!=meta["files"][name]:
                 raise ValueError
         info = json.loads((folder/artifact/"manifest.json").read_bytes())
-        if (info["config"]!=cfg or info["contracts"]!=ml_model.contract() or info["packages"]!=ml_model.versions()
+        cal = info.get("calibration")
+        if not cal:
+            raise ValueError("Legacy reference lacks historical calibration. Explicitly train a new version.")
+        if (not calibrated(info) or cal!=meta["calibration"] or cal["policy"]!=meta["stats"]["policy"]
+                or cal["count"]!=meta["stats"]["calibration"] or info["trained"]!=meta["stats"]["training"]
+                or info["config"]!=cfg or info["contracts"]!=ml_model.contract() or info["packages"]!=ml_model.versions()
                 or info["scope"]!=meta["options"]["scope"] or info["source_batch"]!=meta["batch_id"]
-                or info["threshold"]!=threshold(cfg) or info["cutoff"]!=meta["stats"]["cutoff"]
+                or info["cutoff"]!=meta["stats"]["cutoff"]
                 or not info["columns"] or info["columns"]!=[k for k in features.names(cfg) if k in info["columns"]]):
             raise ValueError
         if metadata_only:
@@ -135,6 +205,8 @@ def open_version(version, *, metadata_only=False):
             raise ValueError
         return batch,folder,info,meta["stats"]
     except (OSError,KeyError,TypeError,ValueError) as exc:
+        if str(exc).startswith("Legacy reference"):
+            raise
         raise ValueError("Reference missing, damaged or incompatible. Check the key or restore the original bundle.") from exc
 
 
@@ -150,6 +222,14 @@ def compatible(version, target, mode, asof):
         raise ValueError("Choose a reference date after all deliveries or use order mode.")
     if cutoff>asof or any(r.normalized.get("order_date") and r.normalized["order_date"]<=cutoff for r in target.records):
         raise ValueError("Overlapping dates. All assessment orders must follow "+str(cutoff)+".")
+    def identities(batch):
+        fields = batch.metadata["business_key"]
+        for record in batch.records:
+            key = tuple(record.normalized.get(k) for k in fields)
+            if all(key):
+                yield key
+    if not set(identities(history)).isdisjoint(identities(target)):
+        raise ValueError("Overlapping order and line identifiers. Separate historical and assessment records.")
     def units(batch):
         return {(r.normalized.get("currency"),r.normalized.get("unit_of_measure")) for r in batch.records}
     known = units(history)

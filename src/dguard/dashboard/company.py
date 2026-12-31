@@ -14,7 +14,7 @@ def write(path, fields, rows):
         out.writerows(rows)
 
 
-def generate(folder, sample=None):
+def generate(folder, sample=None, *, history_seed=92021, assessment_seed=92022):
     folder.mkdir(parents=True, exist_ok=True)
     pairs = [(f"SUP-{i%4}", f"SKU-{i//4}") for i in range(32)]
     start = date(2025, 10, 1)
@@ -29,13 +29,13 @@ def generate(folder, sample=None):
         q = rng.randint(10, 35)
         price = 100 + 25 * (i % len(pairs)) + rng.randint(-6, 6)
         return [prefix+str(i),1,supplier,product,day,q,price,q*price,"INR","EA",rng.randint(1,7)]
-    rng = Random(92021)
+    rng = Random(history_seed)
     history = [row(i,start-timedelta(days=208-i//25),rng,"HIST-") for i in range(5000)]
     if sample:
         write(folder/"illustrative_sample_history.csv", FIELDS, history)
         return
     write(folder/"dguard_company_historical.csv", FIELDS, history)
-    rng = Random(92022)
+    rng = Random(assessment_seed)
     orders = [row(i,start+timedelta(days=i//5),rng,"ORDER-") for i in range(100)]
     labels = ["ordinary"]*100
     for i,r in enumerate(orders):

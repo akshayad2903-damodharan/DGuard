@@ -377,7 +377,7 @@ additional one-shot chronological comparison after all policies are frozen.
 
 The default gate assesses orders without future delivery information.
 Retrospective assessment is explicit. Reuse versioned Phase 5 artifacts and
-compatible training history without retraining. The README Phase 6 section
+compatible training history without retraining. The [README reliability scores section](README.md#reliability-scores)
 and config/decision.yaml define score formulas, controls and audit contracts.
 Quality is weighted structural compliance. Unusualness combines bounded
 statistical and forest signals. Risk is the larger of structural concern and
@@ -428,7 +428,7 @@ chronological features, fit only on eligible historical rows after explicit
 confirmation and publish a new immutable local version. Preserve original
 source bytes and mapping choices. Store selection in the current session only.
 Reopening a version requires its private key and validation of the stored
-history, model, contracts, mode and frozen threshold. Do not discover or train
+history, model, contracts, mode and saved calibration policy. Do not discover or train
 models from assessment inputs, reviews, evaluation labels or public uploads.
 
 The separate assessment input may arrive before or after history. Its scope
@@ -437,3 +437,23 @@ Check unit and currency compatibility. Use conservative uncertainty holds when
 evidence is missing. Record the assessed version separately from any later
 selection. Preserve the published-batch replay policy and frozen research.
 See [operating instructions](docs/REFERENCE.md) for local storage and limits.
+
+### Private model calibration
+
+Split on distinct historical order dates before fitting. Reserve the last
+20% (rounded up) for calibration. Exclude training deliveries unavailable by
+the training boundary in retrospective mode. Remove delivery in order mode.
+Fit varying-column selection, median imputation and Isolation Forest on the
+earlier eligible rows only. Score subsequent eligible history chronologically
+with that fixed estimator. Assessment data and labels never enter calibration.
+
+For n calibration scores and configured historical alert fraction r
+(DGUARD_ALERT_RATE, default 0.05, range [0.0002, 1)), allow floor(n*r)
+alerts. The inclusive threshold is the next representable float above the
+largest excluded score. Ties crossing the budget stay below threshold.
+Require at least max(100, ceil(1/r)) eligible calibration rows, varying finite
+scores and at least one supported alert. Report limited readiness on failure.
+Store periods, counts, distribution percentiles, threshold, policy and observed
+rate with the model and reference. This rate is historical workload, not a
+prevalence estimate. Require disjoint business keys and later assessment
+dates. Preserve separate frozen research settings and hybrid routing policy.
