@@ -16,16 +16,18 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest==9.2.0"]
 research = ["Pillow==13.0.0"]
+dashboard = ["streamlit==1.69.0", "altair==6.4.0"]
 
 [project.scripts]
 dguard = "dguard.cli:main"
 
 [tool.setuptools]
-packages = ["dguard", "dguard.defaults"]
+packages = ["dguard", "dguard.defaults", "dguard.dashboard"]
 package-dir = {dguard = "src/dguard", "dguard.defaults" = "config"}
 
 [tool.setuptools.package-data]
 "dguard.defaults" = ["*.yaml"]
+"dguard.dashboard" = ["research.yaml", "design.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

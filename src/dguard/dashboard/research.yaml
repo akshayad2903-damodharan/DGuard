@@ -1,0 +1,616 @@
+run: 20261230T170543Z
+protocol_sha256: 78717be42bc36bc1b0acd03243d0847a247eee4611454bd411b6bb46acffd8d8
+metrics_sha256: d9cbf683f8bad0e15bd6fcba23479ddca876981de0281c1e5afccbdef46bf4e8
+cells:
+  original-order:
+    methods:
+    - method: Rules
+      precision: null
+      recall: 0.0
+      F1: 0.0
+      FPR: 0.0
+      workload: 1308
+      releases: 48
+      matched_reviews: null
+      matched_hits: null
+    - method: Stats
+      precision: 0.045692883895131084
+      recall: 0.5648148148148148
+      F1: 0.08454608454608455
+      FPR: 0.17633217993079583
+      workload: 2028
+      releases: 28
+      matched_reviews: 1041
+      matched_hits: 61
+    - method: Forest
+      precision: 0.057007125890736345
+      recall: 0.6666666666666666
+      F1: 0.1050328227571116
+      FPR: 0.16484429065743944
+      workload: 1986
+      releases: 36
+      matched_reviews: 672
+      matched_hits: 61
+    - method: Either
+      precision: 0.04647160068846816
+      recall: 0.75
+      F1: 0.08752025931928688
+      FPR: 0.23003460207612456
+      workload: 2406
+      releases: 27
+      matched_reviews: null
+      matched_hits: null
+    - method: Both
+      precision: 0.0608187134502924
+      recall: 0.48148148148148145
+      F1: 0.10799584631360332
+      FPR: 0.11114186851211072
+      workload: 1608
+      releases: 37
+      matched_reviews: null
+      matched_hits: null
+    - method: Hybrid
+      precision: 0.07136150234741784
+      recall: 0.7037037037037037
+      F1: 0.12958226768968456
+      FPR: 0.13688581314878892
+      workload: 1780
+      releases: 32
+      matched_reviews: 682
+      matched_hits: 61
+    cohorts:
+    - group: bulk
+      kind: legitimate
+      n: 315
+      Stats: 0.9174603174603174
+      Forest: 0.7555555555555555
+      Hybrid: 0.8285714285714286
+    - group: seasonal
+      kind: legitimate
+      n: 2035
+      Stats: 0.342014742014742
+      Forest: 0.25307125307125306
+      Hybrid: 0.23734643734643734
+    - group: price_change
+      kind: legitimate
+      n: 1038
+      Stats: 0.15028901734104047
+      Forest: 0.10982658959537572
+      Hybrid: 0.09730250481695568
+    - group: new_supplier
+      kind: legitimate
+      n: 282
+      Stats: 0.3333333333333333
+      Forest: 0.12056737588652482
+      Hybrid: 0.14893617021276595
+    - group: new_product
+      kind: legitimate
+      n: 285
+      Stats: 0.0
+      Forest: 0.0
+      Hybrid: 0.0
+    - group: novelty
+      kind: legitimate
+      n: 3369
+      Stats: 0.29326209557732263
+      Forest: 0.2163846838824577
+      Hybrid: 0.20896408429801128
+    - group: new_pair
+      kind: legitimate
+      n: 4
+      Stats: 0.25
+      Forest: 1.0
+      Hybrid: 1.0
+    - group: sparse
+      kind: legitimate
+      n: 2070
+      Stats: 0.2608695652173913
+      Forest: 0.35845410628019325
+      Hybrid: 0.2816425120772947
+    - group: fallback
+      kind: legitimate
+      n: 1785
+      Stats: 0.3025210084033613
+      Forest: 0.41568627450980394
+      Hybrid: 0.3266106442577031
+    - group: unsupported
+      kind: legitimate
+      n: 285
+      Stats: 0.0
+      Forest: 0.0
+      Hybrid: 0.0
+    - group: combination
+      kind: suspicious
+      n: 22
+      Stats: 1.0
+      Forest: 0.7727272727272727
+      Hybrid: 0.9090909090909091
+    - group: extreme_price
+      kind: suspicious
+      n: 14
+      Stats: 1.0
+      Forest: 1.0
+      Hybrid: 1.0
+    - group: rare_pair
+      kind: suspicious
+      n: 23
+      Stats: 0.0
+      Forest: 0.8260869565217391
+      Hybrid: 0.8260869565217391
+    - group: slow_delivery
+      kind: suspicious
+      n: 28
+      Stats: 0.14285714285714285
+      Forest: 0.07142857142857142
+      Hybrid: 0.07142857142857142
+    - group: unusual_quantity
+      kind: suspicious
+      n: 22
+      Stats: 1.0
+      Forest: 0.9545454545454546
+      Hybrid: 1.0
+    structural:
+      N: 7523
+      TP: 173
+      FP: 17
+      TN: 7333
+      FN: 0
+  original-retrospective:
+    methods:
+    - method: Rules
+      precision: null
+      recall: 0.0
+      F1: 0.0
+      FPR: 0.0
+      workload: 1083
+      releases: 66
+      matched_reviews: null
+      matched_hits: null
+    - method: Stats
+      precision: 0.06245353159851301
+      recall: 0.7777777777777778
+      F1: 0.11562284927735719
+      FPR: 0.17453287197231834
+      workload: 2041
+      releases: 15
+      matched_reviews: 1109
+      matched_hits: 84
+    - method: Forest
+      precision: 0.1125
+      recall: 0.6666666666666666
+      F1: 0.1925133689839572
+      FPR: 0.0786159169550173
+      workload: 1432
+      releases: 32
+      matched_reviews: 919
+      matched_hits: 84
+    - method: Either
+      precision: 0.07015130674002751
+      recall: 0.9444444444444444
+      F1: 0.13060179257362356
+      FPR: 0.1871280276816609
+      workload: 2144
+      releases: 2
+      matched_reviews: null
+      matched_hits: null
+    - method: Both
+      precision: 0.1016949152542373
+      recall: 0.5
+      F1: 0.16901408450704225
+      FPR: 0.06602076124567474
+      workload: 1329
+      releases: 45
+      matched_reviews: null
+      matched_hits: null
+    - method: Hybrid
+      precision: 0.11323529411764706
+      recall: 0.7129629629629629
+      F1: 0.19543147208121828
+      FPR: 0.08346020761245675
+      workload: 1466
+      releases: 27
+      matched_reviews: 781
+      matched_hits: 84
+    cohorts:
+    - group: bulk
+      kind: legitimate
+      n: 315
+      Stats: 0.9174603174603174
+      Forest: 0.6063492063492063
+      Hybrid: 0.7746031746031746
+    - group: seasonal
+      kind: legitimate
+      n: 2035
+      Stats: 0.3371007371007371
+      Forest: 0.13071253071253072
+      Hybrid: 0.14398034398034398
+    - group: price_change
+      kind: legitimate
+      n: 1038
+      Stats: 0.1464354527938343
+      Forest: 0.05009633911368015
+      Hybrid: 0.05684007707129094
+    - group: new_supplier
+      kind: legitimate
+      n: 282
+      Stats: 0.32269503546099293
+      Forest: 0.010638297872340425
+      Hybrid: 0.031914893617021274
+    - group: new_product
+      kind: legitimate
+      n: 285
+      Stats: 0.0
+      Forest: 0.0
+      Hybrid: 0.0
+    - group: novelty
+      kind: legitimate
+      n: 3369
+      Stats: 0.2902938557435441
+      Forest: 0.11665182546749778
+      Hybrid: 0.13802315227070347
+    - group: new_pair
+      kind: legitimate
+      n: 4
+      Stats: 0.25
+      Forest: 1.0
+      Hybrid: 0.5
+    - group: sparse
+      kind: legitimate
+      n: 2151
+      Stats: 0.24593212459321245
+      Forest: 0.16550441655044165
+      Hybrid: 0.15202231520223153
+    - group: fallback
+      kind: legitimate
+      n: 2099
+      Stats: 0.25202477370176274
+      Forest: 0.16960457360647926
+      Hybrid: 0.1557884707003335
+    - group: unsupported
+      kind: legitimate
+      n: 285
+      Stats: 0.0
+      Forest: 0.0
+      Hybrid: 0.0
+    - group: combination
+      kind: suspicious
+      n: 22
+      Stats: 1.0
+      Forest: 0.18181818181818182
+      Hybrid: 0.45454545454545453
+    - group: extreme_price
+      kind: suspicious
+      n: 14
+      Stats: 0.9285714285714286
+      Forest: 0.5714285714285714
+      Hybrid: 0.7142857142857143
+    - group: rare_pair
+      kind: suspicious
+      n: 23
+      Stats: 0.0
+      Forest: 0.782608695652174
+      Hybrid: 0.43478260869565216
+    - group: slow_delivery
+      kind: suspicious
+      n: 28
+      Stats: 1.0
+      Forest: 0.7857142857142857
+      Hybrid: 0.9642857142857143
+    - group: unusual_quantity
+      kind: suspicious
+      n: 22
+      Stats: 1.0
+      Forest: 0.9545454545454546
+      Hybrid: 0.9545454545454546
+    structural:
+      N: 7523
+      TP: 173
+      FP: 17
+      TN: 7333
+      FN: 0
+  independent-order:
+    methods:
+    - method: Rules
+      precision: null
+      recall: 0.0
+      F1: 0.0
+      FPR: 0.0
+      workload: 1365
+      releases: 53
+      matched_reviews: null
+      matched_hits: null
+    - method: Stats
+      precision: 0.06707787201233616
+      recall: 0.6541353383458647
+      F1: 0.12167832167832168
+      FPR: 0.16611751784733664
+      workload: 2018
+      releases: 31
+      matched_reviews: 1216
+      matched_hits: 87
+    - method: Forest
+      precision: 0.0718954248366013
+      recall: 0.7443609022556391
+      F1: 0.13112582781456952
+      FPR: 0.17545304777594728
+      workload: 2098
+      releases: 34
+      matched_reviews: 1093
+      matched_hits: 87
+    - method: Either
+      precision: 0.05823068309070549
+      recall: 0.7819548872180451
+      F1: 0.10838978634705576
+      FPR: 0.23091707852828117
+      workload: 2467
+      releases: 29
+      matched_reviews: null
+      matched_hits: null
+    - method: Both
+      precision: 0.09234234234234234
+      recall: 0.6165413533834586
+      F1: 0.16062683643486778
+      FPR: 0.11065348709500275
+      workload: 1649
+      releases: 36
+      matched_reviews: null
+      matched_hits: null
+    - method: Hybrid
+      precision: 0.08745583038869258
+      recall: 0.7443609022556391
+      F1: 0.1565217391304348
+      FPR: 0.14181768259198244
+      workload: 1853
+      releases: 34
+      matched_reviews: 761
+      matched_hits: 87
+    cohorts:
+    - group: bulk
+      kind: legitimate
+      n: 331
+      Stats: 0.9063444108761329
+      Forest: 0.7401812688821753
+      Hybrid: 0.824773413897281
+    - group: seasonal
+      kind: legitimate
+      n: 2068
+      Stats: 0.33704061895551257
+      Forest: 0.2804642166344294
+      Hybrid: 0.2504835589941973
+    - group: price_change
+      kind: legitimate
+      n: 1058
+      Stats: 0.13705103969754254
+      Forest: 0.10113421550094517
+      Hybrid: 0.0945179584120983
+    - group: new_supplier
+      kind: legitimate
+      n: 287
+      Stats: 0.18466898954703834
+      Forest: 0.05226480836236934
+      Hybrid: 0.05226480836236934
+    - group: new_product
+      kind: legitimate
+      n: 293
+      Stats: 0.0
+      Forest: 0.0
+      Hybrid: 0.0
+    - group: novelty
+      kind: legitimate
+      n: 3384
+      Stats: 0.28250591016548465
+      Forest: 0.23286052009456265
+      Hybrid: 0.21690307328605202
+    - group: new_pair
+      kind: legitimate
+      n: 3
+      Stats: 0.3333333333333333
+      Forest: 1.0
+      Hybrid: 1.0
+    - group: sparse
+      kind: legitimate
+      n: 2071
+      Stats: 0.24142926122646063
+      Forest: 0.3655239014968614
+      Hybrid: 0.28198937711250605
+    - group: fallback
+      kind: legitimate
+      n: 1778
+      Stats: 0.281214848143982
+      Forest: 0.42575928008998876
+      Hybrid: 0.32845894263217096
+    - group: unsupported
+      kind: legitimate
+      n: 293
+      Stats: 0.0
+      Forest: 0.0
+      Hybrid: 0.0
+    - group: combination
+      kind: suspicious
+      n: 25
+      Stats: 1.0
+      Forest: 0.88
+      Hybrid: 0.92
+    - group: extreme_price
+      kind: suspicious
+      n: 32
+      Stats: 1.0
+      Forest: 0.96875
+      Hybrid: 1.0
+    - group: rare_pair
+      kind: suspicious
+      n: 22
+      Stats: 0.22727272727272727
+      Forest: 0.9090909090909091
+      Hybrid: 0.9090909090909091
+    - group: slow_delivery
+      kind: suspicious
+      n: 33
+      Stats: 0.12121212121212122
+      Forest: 0.15151515151515152
+      Hybrid: 0.09090909090909091
+    - group: unusual_quantity
+      kind: suspicious
+      n: 22
+      Stats: 1.0
+      Forest: 1.0
+      Hybrid: 1.0
+    structural:
+      N: 7573
+      TP: 138
+      FP: 18
+      TN: 7417
+      FN: 0
+  independent-retrospective:
+    methods:
+    - method: Rules
+      precision: null
+      recall: 0.0
+      F1: 0.0
+      FPR: 0.0
+      workload: 1163
+      releases: 78
+      matched_reviews: null
+      matched_hits: null
+    - method: Stats
+      precision: 0.08469539375928678
+      recall: 0.8571428571428571
+      F1: 0.15415821501014199
+      FPR: 0.16913783635365184
+      workload: 2052
+      releases: 13
+      matched_reviews: 1181
+      matched_hits: 114
+    - method: Forest
+      precision: 0.11274509803921569
+      recall: 0.6917293233082706
+      F1: 0.19388830347734456
+      FPR: 0.09939593629873696
+      workload: 1581
+      releases: 38
+      matched_reviews: 1423
+      matched_hits: 114
+    - method: Either
+      precision: 0.08768406961178045
+      recall: 0.9849624060150376
+      F1: 0.16103257529194837
+      FPR: 0.1871224601867106
+      workload: 2196
+      releases: 0
+      matched_reviews: null
+      matched_hits: null
+    - method: Both
+      precision: 0.1122754491017964
+      recall: 0.5639097744360902
+      F1: 0.18726591760299627
+      FPR: 0.0814113124656782
+      workload: 1437
+      releases: 51
+      matched_reviews: null
+      matched_hits: null
+    - method: Hybrid
+      precision: 0.1188118811881188
+      recall: 0.7218045112781954
+      F1: 0.20403825717321997
+      FPR: 0.09774848984074684
+      workload: 1568
+      releases: 34
+      matched_reviews: 1015
+      matched_hits: 114
+    cohorts:
+    - group: bulk
+      kind: legitimate
+      n: 331
+      Stats: 0.9123867069486404
+      Forest: 0.6404833836858006
+      Hybrid: 0.7492447129909365
+    - group: seasonal
+      kind: legitimate
+      n: 2068
+      Stats: 0.3346228239845261
+      Forest: 0.16199226305609285
+      Hybrid: 0.1769825918762089
+    - group: price_change
+      kind: legitimate
+      n: 1058
+      Stats: 0.15784499054820417
+      Forest: 0.07844990548204159
+      Hybrid: 0.06899810964083176
+    - group: new_supplier
+      kind: legitimate
+      n: 287
+      Stats: 0.18466898954703834
+      Forest: 0.013937282229965157
+      Hybrid: 0.024390243902439025
+    - group: new_product
+      kind: legitimate
+      n: 293
+      Stats: 0.0
+      Forest: 0.0
+      Hybrid: 0.0
+    - group: novelty
+      kind: legitimate
+      n: 3384
+      Stats: 0.2869385342789598
+      Forest: 0.14864066193853429
+      Hybrid: 0.16134751773049646
+    - group: new_pair
+      kind: legitimate
+      n: 3
+      Stats: 0.6666666666666666
+      Forest: 1.0
+      Hybrid: 1.0
+    - group: sparse
+      kind: legitimate
+      n: 2145
+      Stats: 0.24708624708624707
+      Forest: 0.21585081585081586
+      Hybrid: 0.1864801864801865
+    - group: fallback
+      kind: legitimate
+      n: 2089
+      Stats: 0.2537099090473911
+      Forest: 0.22163714696026807
+      Hybrid: 0.19147917663954045
+    - group: unsupported
+      kind: legitimate
+      n: 293
+      Stats: 0.0
+      Forest: 0.0
+      Hybrid: 0.0
+    - group: combination
+      kind: suspicious
+      n: 25
+      Stats: 1.0
+      Forest: 0.4
+      Hybrid: 0.56
+    - group: extreme_price
+      kind: suspicious
+      n: 32
+      Stats: 1.0
+      Forest: 0.65625
+      Hybrid: 0.84375
+    - group: rare_pair
+      kind: suspicious
+      n: 22
+      Stats: 0.18181818181818182
+      Forest: 0.8636363636363636
+      Hybrid: 0.5
+    - group: slow_delivery
+      kind: suspicious
+      n: 33
+      Stats: 0.9696969696969697
+      Forest: 0.6666666666666666
+      Hybrid: 0.696969696969697
+    - group: unusual_quantity
+      kind: suspicious
+      n: 22
+      Stats: 1.0
+      Forest: 0.9545454545454546
+      Hybrid: 1.0
+    structural:
+      N: 7573
+      TP: 138
+      FP: 18
+      TN: 7417
+      FN: 0

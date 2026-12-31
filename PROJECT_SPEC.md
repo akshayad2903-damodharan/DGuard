@@ -420,3 +420,20 @@ methodology and failed targets. Require a fresh development protocol and indepen
 population for redesign. Synthetic evidence does not establish enterprise readiness.
 Restrict access to all local evidence, including replicated artifacts and reports.
 Git exclusions provide no authentication, encryption or protection from folder sync.
+
+## Phase 9.2B - Dual-dataset reference intelligence
+
+Historical learning is a core local workflow. Screen a mapped reference using
+chronological features, fit only on eligible historical rows after explicit
+confirmation and publish a new immutable local version. Preserve original
+source bytes and mapping choices. Store selection in the current session only.
+Reopening a version requires its private key and validation of the stored
+history, model, contracts, mode and frozen threshold. Do not discover or train
+models from assessment inputs, reviews, evaluation labels or public uploads.
+
+The separate assessment input may arrive before or after history. Its scope
+and schema must match and every dated order must follow the reference cutoff.
+Check unit and currency compatibility. Use conservative uncertainty holds when
+evidence is missing. Record the assessed version separately from any later
+selection. Preserve the published-batch replay policy and frozen research.
+See [operating instructions](docs/REFERENCE.md) for local storage and limits.

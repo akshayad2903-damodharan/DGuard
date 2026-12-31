@@ -9,7 +9,8 @@ from time import perf_counter
 
 from . import ml_model, pipeline, routing
 from .evaluation import peak
-from .ingestion import ingest
+from .ingestion import ingest, Result
+from .bronze import Batch
 from .validation import validate, summarize
 
 _worker = threading.Lock()
@@ -49,13 +50,22 @@ def workspace(output, models=None, scope=None):
 
 
 def inspect(source, *, organization, dataset, reference=None, **options):
-    result = ingest(source, organization=organization, dataset=dataset, **options)
+    result = _input(source, organization=organization, dataset=dataset, **options)
     if result.errors:
         raise ValueError("Rejected file. Check format, limits and column mapping")
     if reference:
         return summarize(validate(result.batch, reference=reference))
     from .profiling import profile
     return profile(result.batch)
+
+
+def _input(source, **options):
+    """Reuse a server-ingested batch, including its validated schema defaults."""
+    if isinstance(source, Batch):
+        if any(source.metadata[k] != options[k] for k in ("organization", "dataset")):
+            raise ValueError("Incompatible batch scope")
+        return Result(source, [])
+    return ingest(source, **options)
 
 
 def assess(source, *, output, organization, dataset, reference, mode, history=None,
@@ -67,8 +77,21 @@ def assess(source, *, output, organization, dataset, reference, mode, history=No
     if minimum < 0 or shutil.disk_usage(root).free < minimum * 2**20:
         raise OSError("Insufficient staging space")
     with workspace(root, models, [organization,dataset]):
-        report = pipeline.run(source, organization=organization, dataset=dataset,
-                              reference=reference, mode=mode, history=history, **options)
+        previous = pipeline.ingest
+        try:
+            if isinstance(source, Batch):
+                batch_id = source.metadata["batch_id"]
+                scope = routing.digest([organization, dataset])[:32]
+                prior = routing.folder(scope, batch_id, "manifest.json")
+                if prior.exists():
+                    original = json.loads(prior.read_text(encoding="utf8"))["source"]
+                    if any(original.get(k)!=source.metadata.get(k) for k in ("defaults","intake")):
+                        raise ValueError("Different mapping or defaults on published batch")
+                pipeline.ingest = _input
+            report = pipeline.run(source, organization=organization, dataset=dataset,
+                                  reference=reference, mode=mode, history=history, **options)
+        finally:
+            pipeline.ingest = previous
         folder = routing.folder(report["scope"], report["batch_id"])
     summary = report["summary"]
     routes = {k:summary["routes"].get(k,0) for k in ("silver","flagged","quarantine","replay")}

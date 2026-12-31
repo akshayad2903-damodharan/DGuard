@@ -4,6 +4,39 @@ DGuard is a local Python reliability gate for B2B procurement lines. An order ca
 arithmetic checks while its price or quantity still warrants review. DGuard checks
 both, records its evidence and separates automatic releases from human decisions.
 
+## Private dual-dataset workflow
+
+Run in local mode on a trusted machine. [Reference Intelligence](docs/REFERENCE.md)
+uses earlier purchases to fit a versioned organization-specific model. Data Intake
+loads a separate assessment file. Keep the same organization and dataset names
+on both files. Only explicitly selected, compatible evidence can support release.
+Public mode provides synthetic demonstrations only.
+
+## Interactive dashboard
+
+From the checkout with the environment below, launch the synthetic-only dashboard.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[dashboard,test]"
+$env:DGUARD_MODE = "public"
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py --server.address 127.0.0.1
+~~~
+
+Open the printed local URL and choose **Run Synthetic Demo**. Explore Decision
+Overview, filter flagged lines in Decision Center and inspect their historical
+evidence. Human Review records confirmed comments without changing Silver.
+Download current-batch results from Overview before resetting the session.
+Research Lab shows optional aggregate comparisons. System Health checks the runtime.
+
+![DGuard synthetic decision overview](docs/screenshots/overview.png)
+
+External upload requires an explicitly local, private server. Stop the process,
+set `$env:DGUARD_MODE = "local"` and repeat the launch command. In Data Intake,
+map a CSV, XLSX or JSON file, check Data Profiling and run Reliability Assessment.
+Missing compatible evidence triggers holds. Never enable local mode on a public host.
+See the [dashboard guide](docs/DASHBOARD.md) for setup, limits, exports, session
+lifetime, CI and hosting preparation.
+
 ## Quick start on Windows
 
 Use 64-bit Python 3.12 (tested with 3.12.10 on Windows 11). Start in the inner Git
@@ -15,7 +48,7 @@ if (!(Test-Path .venv\Scripts\python.exe)) { py -3.12 -m venv .venv }
 $env:OPENBLAS_NUM_THREADS = "1"
 $env:OMP_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\python.exe -m pip install -e ".[test,dashboard]"
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\dguard.exe doctor
 .\.venv\Scripts\dguard.exe demo
@@ -95,6 +128,7 @@ Local datasets, models, reports and builds stay outside version control.
 Use synthetic data for demonstrations. Keep private evidence out of shared and synced
 folders. See [security](docs/SECURITY.md) and [troubleshooting](docs/TROUBLESHOOTING.md).
 
-Phase 8 covers local packaging. Phase 9 proposes Streamlit and GitHub Actions.
+Phase 9 adds Streamlit and a Windows/Ubuntu Python 3.12 GitHub Actions workflow.
+Remote checks are pending. No research data or model files are required in CI.
 Phase 10 considers free hosting subject to available resources. Linux and hosted
 operation remain unverified. See [architecture and deployment preparation](docs/ARCHITECTURE.md).

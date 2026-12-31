@@ -1,4 +1,6 @@
 include PROJECT_SPEC.md constraints-win312.txt
+include streamlit_app.py requirements.txt .streamlit/config.toml
 recursive-include docs *.md
+recursive-include docs/screenshots *.png
 recursive-include scripts *.py
 recursive-include config *.yaml

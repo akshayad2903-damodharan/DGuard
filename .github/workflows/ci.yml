@@ -1,0 +1,65 @@
+name: DGuard verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      DGUARD_MODE: public
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install editable package
+        run: python -m pip install -e ".[dashboard,test,research]" build
+      - run: python -m pip check
+      - run: python -m pytest -q
+      - name: Browser-free dashboard smoke
+        run: python -m pytest -q tests/test_dashboard.py::test_public
+      - name: CLI and synthetic routing
+        shell: python
+        run: |
+          import json, tempfile, subprocess
+          from pathlib import Path
+          with tempfile.TemporaryDirectory() as root:
+              def cli(*args):
+                  return subprocess.check_output(["dguard","--home",root,*args],text=True)
+              print(cli("--version"))
+              assert not json.loads(cli("doctor"))["blocking"]
+              first = json.loads(cli("demo"))["assessment"]
+              assert [first[x] for x in ("inputs","silver","flagged","quarantine","replay")] == [98,90,4,3,1]
+              silver = Path(first["output"])/"silver.jsonl"
+              before = silver.read_bytes()
+              assert len(before.splitlines())==90
+              assert json.loads(cli("demo"))["assessment"]["reused"]
+              assert silver.read_bytes()==before
+      - name: Build distributions
+        run: python -m build
+      - name: Inspect packaged resources
+        shell: python
+        run: |
+          from pathlib import Path
+          from zipfile import ZipFile
+          with ZipFile(next(Path("dist").glob("*.whl"))) as wheel:
+              for file in Path("config").glob("*.yaml"):
+                  assert wheel.read("dguard/defaults/"+file.name)==file.read_bytes()
+              assert "dguard/dashboard/app.py" in wheel.namelist()
+              assert not any(n.endswith((".joblib",".csv",".jsonl",".pkl")) for n in wheel.namelist())

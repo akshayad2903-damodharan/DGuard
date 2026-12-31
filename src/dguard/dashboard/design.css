@@ -1,0 +1,75 @@
+/* Scope overrides to Streamlit's named regions and the application's own classes. */
+:root{--navy:#0F172A;--brand:#0D9488;--blue:#2563EB;--surface:#fff;--canvas:#F8FAFC;--secondary:#64748B;--line:#E2E8F0;--step:8px;--radius:10px;--shadow:0 2px 4px #0f172a06}
+.stApp,.stApp :is(p,h1,h2,h3,input,textarea,button,[data-testid=stMetricValue]){font-family:Inter,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stApp p{font-size:14px;line-height:1.55}
+.stApp [data-testid=stMainBlockContainer]{padding:3.8rem clamp(1rem,3.3vw,4rem) 4rem;max-width:1580px}
+.stApp [data-testid=stHeader]{background:transparent;height:2.75rem}
+.stApp h1{font-size:clamp(24px,2.1vw,32px);letter-spacing:-.04em;line-height:1.22;padding:.3rem 0 .6rem}
+.stApp h3{font-size:17px;letter-spacing:-.02em;padding:.2rem 0 .35rem}
+.stApp [data-testid=stCaptionContainer] p{font-size:13px;color:#52637b}
+.stApp [data-testid=stSidebar]{border-right:1px solid var(--line);background:white}
+.stApp [data-testid=stSidebarUserContent]{padding:0 16px 24px}
+.stApp [data-testid=stSidebarHeader]{height:42px;padding:.25rem 1rem}
+.dg-brand,.dg-crumb,.dg-flow,.dg-hero,.dg-bars{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--navy);font-variant-numeric:tabular-nums}
+.dg-brand{display:flex;align-items:center;gap:10px;padding:0 10px 14px;border-bottom:1px solid var(--line)}
+.dg-brand:before{content:"";background:url("LOGO_URI") center/contain no-repeat;width:34px;height:38px}
+.dg-brand strong{font-size:24px;letter-spacing:-1px;font-weight:750}
+.dg-brand small{margin-left:auto;color:#52637b;font-size:12px;background:var(--canvas);padding:3px 7px;border:1px solid var(--line);border-radius:6px}
+.st-key-navigation [role=radiogroup]{gap:3px;align-items:stretch;width:100%}
+.st-key-navigation [role=radiogroup] label{position:relative;display:flex;width:100%;padding:9px 10px;margin:0;border-radius:7px;color:#40516b;min-height:40px}
+.st-key-navigation [role=radiogroup] label>div:first-of-type>div:first-child,.st-key-disposition [role=radiogroup] label>div:first-of-type>div:first-child{position:absolute;opacity:0}
+.st-key-navigation [role=radiogroup] label p{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.45;font-weight:520}
+.st-key-navigation [role=radiogroup] label:hover{background:var(--canvas)}
+.st-key-navigation [role=radiogroup] label:has(input:checked){background:#e1f6f2;color:#08685f;box-shadow:inset 3px 0 var(--brand)}
+.st-key-navigation [role=radiogroup] label:has(input:checked) p{font-weight:650}
+.st-key-navigation [role=radiogroup] >div:is(:nth-child(1),:nth-child(4),:nth-child(9)) label{margin-top:32px}
+.st-key-navigation [role=radiogroup] label:before{position:absolute;top:-24px;left:12px;font-size:10.5px;letter-spacing:1.3px;font-weight:700;color:#607189;pointer-events:none}
+.st-key-navigation [role=radiogroup]>div:nth-child(1) label:before{content:"WORKSPACE"}
+.st-key-navigation [role=radiogroup]>div:nth-child(4) label:before{content:"INTELLIGENCE"}
+.st-key-navigation [role=radiogroup]>div:nth-child(9) label:before{content:"GOVERNANCE"}
+.stApp label:has(input:focus-visible),.stApp button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stApp button:disabled{opacity:.62}
+.stApp button{min-height:38px}
+.stApp button[kind=primary],.stApp button[kind=primaryFormSubmit]{background:#08796f;border-color:#08796f;color:white}
+.stApp button[kind=primary]:hover{background:#065e58}
+.stApp [data-testid=stVerticalBlockBorderWrapper]:has(>div>div),.stApp [data-testid=stMetric],.stApp [data-testid=stExpander] details{border-color:var(--line)}
+.stApp [data-testid=stVerticalBlock][style*="border:"],.stApp [data-testid=stMetric],.stApp [data-testid=stExpander] details,.stApp [data-testid=stForm]{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
+.stApp [data-testid=stMetric]{padding:0;min-width:0}
+.stApp [data-testid=stMetricValue]{font-weight:650;font-size:clamp(21px,2vw,28px);letter-spacing:-.04em}
+.stApp [data-testid=stMetricLabel] p{font-size:13px;font-weight:550;color:#52637b;white-space:normal}
+.dg-crumb{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:13px;color:#53657c}
+.dg-crumb b{color:var(--navy)}
+.dg-hero{display:flex;align-items:center;justify-content:space-between;overflow:hidden;background:var(--navy);color:#fff;border-radius:14px}
+.dg-hero>div{padding:28px 32px;max-width:660px}
+.dg-hero>.dg-art{width:38%;flex:none;height:190px;background-size:contain;background-position:center;background-repeat:no-repeat}
+.dg-hero small,.dg-flow small{display:block;font-size:11px;letter-spacing:1.55px;font-weight:700;color:#5eead4;text-transform:uppercase}
+.stApp .dg-hero h1{font-size:38px;color:#fff;padding:6px 0}
+.dg-hero strong{font-size:17px;font-weight:550}
+.stApp .dg-hero p{color:#cbd5e1;margin:9px 0 0;max-width:520px}
+.dg-flow{display:flex;gap:8px;flex-wrap:wrap}
+.dg-flow>div{position:relative;flex:1 1 130px;border-radius:var(--radius);border:1px solid var(--line);padding:16px 18px;background:white;color:#52637b;font-size:13px}
+.dg-flow b{display:block;color:var(--navy);margin:5px 0;font-size:15px}
+.dg-flow small{color:#08796f}
+.dg-flow>div:not(:last-child):after{content:"\2192";position:absolute;right:12px;top:12px;color:var(--secondary);font-size:18px}
+.dg-bars>div{display:grid;grid-template-columns:minmax(100px,1.15fr) minmax(25px,2fr) auto;align-items:center;gap:14px;font-size:13px;min-height:32px}
+.dg-bars span{overflow-wrap:anywhere}
+.dg-bars i{height:8px;background:#e8eef5;border-radius:4px;overflow:hidden}
+.dg-bars em{height:100%;display:block;border-radius:4px}
+.st-key-disposition [role=radiogroup] label{padding:7px 14px;border-radius:7px;margin:0;border:1px solid var(--line);background:#fff}
+.st-key-disposition label:has(input:checked){color:#0f766e;background:#ccfbf1;border-color:var(--brand)}
+@media(max-width:1050px){.dg-hero>.dg-art{width:28%}.dg-hero>div{padding:22px}.stApp [data-testid=stMetric]{padding:0}}
+@media(max-width:720px){.dg-hero>.dg-art{display:none}.stApp .dg-hero h1{font-size:31px}.dg-crumb{font-size:12px}.stApp button{min-height:42px}.stApp [data-testid=stMainBlockContainer]{padding-top:3.5rem}}
+@media(prefers-reduced-motion:reduce){.stApp *{transition:none!important;animation:none!important}}
+
+.stApp .dg-hero h1{margin:0;line-height:1.1}
+.stApp [data-testid=stMetricValue] p{font-size:clamp(21px,2vw,28px);line-height:1.15;font-weight:650}
+.stApp [data-testid=stMetric]>div{padding:14px;gap:6px}
+.stApp [data-testid=stVerticalBlockBorderWrapper]:has(>div>[data-testid=stVerticalBlock]){background:var(--surface)}
+.stApp [data-testid=stLayoutWrapper]:has(>div>div[data-testid=stVerticalBlock]){border-radius:var(--radius)}
+.st-key-navigation [role=radiogroup] label{padding:8px;gap:0}
+.st-key-navigation [role=radiogroup] label p{font-size:13.5px;gap:8px}
+.st-key-navigation label p span{font-size:19px!important}
+.st-key-navigation [role=radiogroup]>div{width:100%}
+.st-key-navigation [role=radiogroup]>div:nth-child(1) label{margin-top:24px}
+.stApp [data-testid=stCaptionContainer],.stApp [data-testid=stCaptionContainer] *{opacity:1!important;color:#52637b!important}
+@media(max-width:460px){.stApp [data-testid=stTabs] [role=tablist]{gap:8px!important}.stApp [data-testid=stTabs] [role=tab] p{font-size:12px}.stApp [data-testid=stTabs] [role=tab]{min-height:44px}}
