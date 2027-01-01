@@ -139,7 +139,7 @@ Use `DGUARD_MODE=public` instead for synthetic-only access. The dashboard requir
 
 ## Deployment
 
-The root [Streamlit entrypoint](streamlit_app.py) defaults to a **synthetic-only public demonstration**. No published URL is claimed. For Streamlit Community Cloud, use the approved revision on branch `main`, file `streamlit_app.py`, Python 3.12 and the server setting below. Leave `DGUARD_MODE` unset or set it to `public` for synthetic-only access. The root `requirements.txt` installs this package with its dashboard dependencies. See the [deployment checklist](docs/DEPLOYMENT.md).
+The root [Streamlit entrypoint](streamlit_app.py) defaults to **public interactive** with session-scoped uploads and optional synthetic demos. For Streamlit Community Cloud, use the approved revision on branch `main`, file `streamlit_app.py`, Python 3.12 and the optional server setting below. Explicit `DGUARD_MODE=public` restricts the app to synthetic data. The root `requirements.txt` installs this package with its dashboard dependencies. See the [deployment checklist](docs/DEPLOYMENT.md).
 
 **Public interactive mode.** In the existing Community Cloud app settings, use this top-level Secrets entry.
 
@@ -725,7 +725,7 @@ This is a selected source map. Generated datasets, private model bundles, report
 
 ## Verification
 
-The Windows release candidate passed **212 tests** (199 existing and 13 interactive checks) with zero failures and **200/200 retained research fingerprints**. The package dependency check reported no broken requirements. These are local observations. The [workflow](.github/workflows/ci.yml) configures Python 3.12 on Windows and Ubuntu for tests, public-mode smoke checks, synthetic CLI routing and reuse, builds and wheel inspection. Check the workflow on the exact release commit before publishing.
+The Windows release candidate passed **213 tests** (199 existing and 14 interactive checks) with zero failures and **200/200 retained research fingerprints**. The package dependency check reported no broken requirements. These are local observations. The [workflow](.github/workflows/ci.yml) configures Python 3.12 on Windows and Ubuntu for tests, public-mode smoke checks, synthetic CLI routing and reuse, builds and wheel inspection. Check the workflow on the exact release commit before publishing.
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -750,7 +750,7 @@ The command above verifies retained evidence. The following optional reproductio
 
 ## Security
 
-- **Public mode** defaults to synthetic data only. Public interactive mode also accepts non-confidential demonstration uploads. Only the exact setting `DGUARD_MODE=local` enables private dashboard operations. Keep local mode on loopback with a trusted operator. The mode setting is not authentication.
+- **Public mode** (`public`) explicitly restricts access to synthetic data. Public interactive mode also accepts non-confidential demonstration uploads. Only the exact setting `DGUARD_MODE=local` enables private dashboard operations. Keep local mode on loopback with a trusted operator. The mode setting is not authentication.
 - **Private history** persists under `%LOCALAPPDATA%\DGuard\references` on Windows, falling back to `~/DGuard/references` when LOCALAPPDATA is absent. Restrict access. Bundles include the original uploaded source. Use only locally trusted keys and joblib artifacts. Integrity hashes do not authenticate the creator.
 - **Scope and time** are checked independently. A reference cannot be used simply because its headers match. Training is explicit. The built-in synthetic demo initializes its own resources separately.
 - **Retention** differs by interface. Dashboard assessment files are temporary. Reset removes the session workspace. Saved references persist. Replay protection applies within the relevant workspace, scope and mode. Separate dashboard sessions do not share a release ledger. Use a fixed private CLI workspace when persistent publication history is required.

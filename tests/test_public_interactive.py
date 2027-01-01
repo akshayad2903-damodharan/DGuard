@@ -103,3 +103,22 @@ def test_formats_and_limits(monkeypatch):
     with pytest.raises(Reject,match="records"):
         services.upload(b"a,b\n1,2\n3,4",".csv",historical=True)
 
+
+def test_launcher_default_and_public_override(monkeypatch):
+    monkeypatch.delenv("DGUARD_MODE")
+    app = AppTest.from_file(str(Path("streamlit_app.py").resolve()),default_timeout=40).run()
+    assert services.interactive()
+    with pytest.raises(PermissionError):
+        reference.store()
+    for page in ("Data Intake","Reference Intelligence"):
+        app.sidebar.radio[0].set_value(page).run()
+        assert len(app.file_uploader)==1 and not app.exception and not app.error
+    old = app.session_state["workspace"]
+    monkeypatch.setenv("DGUARD_MODE","public")
+    app.run()
+    assert not old.root.exists()
+    for page in ("Data Intake","Reference Intelligence"):
+        app.sidebar.radio[0].set_value(page).run()
+        assert not app.file_uploader and not app.exception and not app.error
+    with pytest.raises(PermissionError):
+        services.upload(b"id,qty\na,1",".csv")

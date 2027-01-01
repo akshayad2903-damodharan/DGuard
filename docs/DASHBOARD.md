@@ -13,7 +13,7 @@ $env:DGUARD_MODE = "public"
 
 Visit the Local URL printed in the terminal. Stop with Ctrl+C. No network deployment
 is required. The public setting controls input permissions independently of binding.
-Use public_interactive for temporary visitor uploads and local only for trusted private use. Other values select synthetic-only behavior.
+The launcher defaults to public_interactive when unset. Use public_interactive for temporary visitor uploads and local only for trusted private use. Other values select synthetic-only behavior.
 
 See [deployment](DEPLOYMENT.md) for the calibrated public example and hosting checks.
 

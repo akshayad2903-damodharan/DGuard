@@ -47,7 +47,7 @@ def test_public(monkeypatch):
 
 
 def test_journey(monkeypatch):
-    monkeypatch.delenv("DGUARD_MODE",raising=False)
+    monkeypatch.setenv("DGUARD_MODE","public")
     app = start()
     click(app,"Run Synthetic Demo")
     w = app.session_state["workspace"]

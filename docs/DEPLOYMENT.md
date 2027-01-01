@@ -24,17 +24,17 @@ After release approval, use [Streamlit Community Cloud](https://share.streamlit.
 | Branch | main after the reviewed release is present |
 | Main file path | streamlit_app.py |
 | Advanced settings | Python 3.12 |
-| Secrets | Set the top-level mode below for interactive access |
+| Secrets | Optional top-level mode below |
 | App URL | Keep the existing address |
 | Sharing | Public demonstration with non-confidential data only |
 
-No environment variables are required. DGUARD_MODE defaults to synthetic-only behavior and may explicitly be public. Never set it to local on a hosted server. Leave DGUARD_HISTORY, DGUARD_MODELS, DGUARD_CONFIG, DGUARD_HOME and DGUARD_ALERT_RATE unset. The launcher limits numerical threads. No account credentials or database are needed by the app.
+No environment variables are required. The launcher defaults to public_interactive when DGUARD_MODE is absent. Explicit public selects synthetic-only behavior. Never set it to local on a hosted server. Leave DGUARD_HISTORY, DGUARD_MODELS, DGUARD_CONFIG, DGUARD_HOME and DGUARD_ALERT_RATE unset. The launcher limits numerical threads. No account credentials or database are needed by the app.
 
 Community Cloud [dependency discovery](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies) selects requirements.txt ahead of pyproject.toml. Its local package requirement installs the dashboard extra using the pinned project metadata. Keep the root entrypoint and configuration together. No Windows-specific constraints file is required.
 
 ## Interactive acceptance check
 
-After approval, publish the reviewed revision to the configured branch. In the existing app's Settings open Secrets and save the following at the top level, above any TOML tables.
+After approval, publish the reviewed revision to the configured branch. The updated launcher needs no mode secret. To pin interactive mode on the existing app, open Settings and edit Secrets. Replace any existing top-level DGUARD_MODE value with the following above any TOML tables. A stale public override disables both uploaders.
 
 ~~~toml
 DGUARD_MODE = "public_interactive"
@@ -57,6 +57,8 @@ One worker admits one expensive screening, fit or assessment at a time with at l
 In a Windows service-level check with 5,000 generated historical lines and 1,000 assessment lines (ten copies of the example with distinct order prefixes), screening took 8.54 s, fitting through activation took 0.20 s and assessment took 5.89 s. The process peaked at 204.3 MiB. The Streamlit process in the separate 5,000/100 Edge walkthrough with the Secrets setting peaked at about 269 MiB. These are local observations for CSV, not Cloud capacity guarantees or worst-case workbook estimates. Keep the reduced row ceilings until hosted concurrency and memory are measured.
 
 ## Synthetic-only acceptance check
+
+For this check explicitly set DGUARD_MODE to "public" on a separate local test run.
 
 1. Open a fresh session. Confirm the public notice and absence of company upload, private key and model selection controls.
 2. Select Data Intake, then Load synthetic orders. Profile 100 generated lines.
