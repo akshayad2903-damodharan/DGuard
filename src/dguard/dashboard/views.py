@@ -354,13 +354,16 @@ def research():
 
 def health(info,local,version):
     work = st.session_state.workspace
-    cards({"DGuard":version,"Python":info["python"],"Mode":"Local" if local else "Demo"})
+    cards({"DGuard":version,"Python":info["python"],"Mode":"Interactive" if svc.interactive() else "Local" if local else "Demo"})
     if not info["blocking"]:
         st.success("Required runtime and dependency checks passed.")
     for error in info["blocking"]:
         st.error(error)
     for message in info["warnings"]:
-        st.warning(message)
+        if svc.interactive() and message.startswith("No trusted external model"):
+            st.caption("External evidence comes from this session's activated reference.")
+        else:
+            st.warning(message)
     a,b=st.columns(2)
     with a.container(border=True):
         st.subheader("Runtime checks")

@@ -26,7 +26,7 @@ def setup():
     st.html("<style>"+css+"</style>")
 
 
-def shell(work,local,version,pages):
+def shell(work,local,version,pages,interactive=False):
     with st.sidebar:
         st.html(f'<div class="dg-brand"><strong>DGuard</strong><small>v{version}</small></div>')
         with st.container(key="navigation"):
@@ -39,10 +39,10 @@ def shell(work,local,version,pages):
                 st.caption(("External" if work.local else "Synthetic")+f"  /  {len(work.batch.records):,} lines")
             else:
                 st.write("No active dataset")
-            st.badge("Local access" if local else "Synthetic only",color="blue" if local else "green")
+            st.badge("Public interactive" if interactive else "Local access" if local else "Synthetic only",color="blue" if local else "green")
         with st.expander("Reset session",icon=":material/restart_alt:"):
             st.caption("Removes this session's files and reviews. Download evidence first.")
-            if st.button("Confirm reset"):
+            if st.button("Clear Session Data" if interactive else "Confirm reset"):
                 work.reset()
                 st.session_state.clear()
                 st.rerun()

@@ -3,6 +3,7 @@ from datetime import date
 
 import streamlit as st
 
+from .services import interactive
 from . import reference as ref, theme
 
 
@@ -12,10 +13,10 @@ def summary(work, *, preflight=True):
     else:
         st.caption("No active external assessment input")
     if not work.active_reference:
-        st.caption("No private reference selected")
+        st.caption("No session reference selected" if interactive() else "No private reference selected")
         return
     try:
-        _,_,info,s = ref.open_version(work.active_reference,metadata_only=True)
+        _,_,info,s = ref.selected(work)
     except ValueError as exc:
         st.warning(str(exc))
         return
@@ -27,7 +28,7 @@ def summary(work, *, preflight=True):
 
 def check(work,mode,day):
     try:
-        ref.compatible(work.active_reference,work.batch,mode,day)
+        ref.for_assessment(work,mode,day)
     except ValueError as exc:
         st.warning(str(exc))
         return False
@@ -112,11 +113,9 @@ def validate(work,parsed,signature,errors,missing,options):
                 st.error(str(exc))
     if "trained" in state:
         details(state.trained[1])
-        st.subheader("7  Save and activate")
-        if st.button("Save and activate reference",type="primary"):
-            version = ref.save(draft,state.trained)
-            ref.open_version(version)
-            work.active_reference = version
+        st.subheader("7  Activate for this session" if interactive() else "7  Save and activate")
+        if st.button("Activate session reference" if interactive() else "Save and activate reference",type="primary"):
+            ref.activate(work,draft,state.trained)
             state.pop("candidate")
             state.pop("trained")
             st.rerun()
@@ -126,32 +125,34 @@ def panel(work,intake):
     st.write("Use earlier purchases only. Validation and training never use the active assessment input.")
     summary(work)
     if work.active_reference:
-        st.caption("Keep this private reference key for reuse after a reset or restart. Never share it.")
-        st.code(work.active_reference,language=None)
+        if not interactive():
+            st.caption("Keep this private reference key for reuse after a reset or restart. Never share it.")
+            st.code(work.active_reference,language=None)
         if st.button("Deactivate reference"):
-            work.active_reference = None
+            work.active_reference = work.session_reference = None
             st.rerun()
         try:
-            _,_,info,s = ref.open_version(work.active_reference,metadata_only=True)
+            _,_,info,s = ref.selected(work)
             with st.expander("Active reference readiness"):
                 readiness(s)
                 details(info)
         except ValueError:
             st.warning("Deactivate the unavailable reference and choose another version.")
-    with st.expander("Activate saved reference"):
-        with st.form("restore_reference",clear_on_submit=True):
-            version = st.text_input("Private reference key",type="password")
-            activate = st.form_submit_button("Activate reference")
-        if activate:
-            try:
-                _,_,info,s = ref.open_version(version.strip())
-                if work.local:
-                    ref.compatible(version.strip(),work.batch,s["mode"],date.today())
-            except ValueError as exc:
-                st.error(str(exc))
-            else:
-                work.active_reference = version.strip()
-                st.rerun()
+    if not interactive():
+        with st.expander("Activate saved reference"):
+            with st.form("restore_reference",clear_on_submit=True):
+                version = st.text_input("Private reference key",type="password")
+                activate = st.form_submit_button("Activate reference")
+            if activate:
+                try:
+                    _,_,info,s = ref.open_version(version.strip())
+                    if work.local:
+                        ref.compatible(version.strip(),work.batch,s["mode"],date.today())
+                except ValueError as exc:
+                    st.error(str(exc))
+                else:
+                    work.active_reference = version.strip()
+                    st.rerun()
     with st.expander("Download synthetic company example"):
         from tempfile import TemporaryDirectory
         from pathlib import Path

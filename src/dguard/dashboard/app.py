@@ -9,7 +9,7 @@ from zipfile import BadZipFile
 import pandas as pd
 import streamlit as st
 
-from . import services as svc, views, theme, intelligence
+from . import services as svc, views, theme, intelligence, public_demo
 from .resolution import LINE, UNIT, InvalidMapping, unique_orders
 from .. import doctor, ingestion
 from ..schema_mapping import load, map_columns
@@ -69,7 +69,7 @@ def home(work,local):
             st.badge("Awaiting first batch",color="blue",icon=":material/inbox:")
             st.write("Start with the small demo. Inspect flagged lines and compare each price with its historical range.")
         a,b = st.columns(2)
-        if local and a.button("Data Intake",icon=":material/upload_file:",width="stretch"):
+        if a.button("Data Intake",icon=":material/upload_file:",width="stretch"):
             go(PAGES[1])
         if b.button("Research Lab",icon=":material/science:",width="stretch"):
             go(PAGES[9])
@@ -95,9 +95,41 @@ def loaded(work):
         go(PAGES[4])
 
 
+def public_reference(work):
+    st.subheader("Northwind / purchasing")
+    st.caption("5,000 synthetic historical purchases. The first visitor initializes the fixed "
+               "order-time model. Later sessions reuse the same synthetic evidence.")
+    if not work.company_ready:
+        if st.button("Prepare synthetic reference",type="primary"):
+            with st.spinner("Screening history, fitting the forest and calibrating on later dates"):
+                public_demo.initialize(work)
+    if work.company_ready:
+        stats,info = public_demo.details(work)
+        intelligence.readiness(stats)
+        intelligence.details(info)
+        if work.company_input:
+            if st.button("Go to Reliability Assessment"):
+                go(PAGES[4])
+        elif st.button("Go to Data Intake"):
+            go(PAGES[1])
+
+
 def intake(work,local,historical=False):
     if not local:
-        st.info("Local uploads are disabled by the server. Use a synthetic batch here.")
+        st.subheader("Northwind / purchasing")
+        st.caption("100 synthetic assessment lines. The separate history contains 5,000 earlier purchases.")
+        if st.button("Load synthetic orders",type="primary"):
+            public_demo.load_orders(work)
+            st.rerun()
+        if work.company_input:
+            st.success("100 synthetic orders active. Inspect the profile before assessment.")
+            st.dataframe(pd.DataFrame([r.normalized for r in work.batch.records[:10]]),hide_index=True)
+            if st.button("Go to Data Profiling"):
+                go(PAGES[2])
+            if st.button("Go to Reference Intelligence"):
+                go(PAGES[3])
+        else:
+            st.info("Uploads are disabled. Load the fixed orders or run a built-in demo.")
         demo_controls(work)
         return
     if not historical:
@@ -120,7 +152,8 @@ def intake(work,local,historical=False):
                   icon=":material/arrow_forward:",on_click=advance,args=(i,))
 
     with steps[0]:
-        st.write("CSV or JSON in UTF-8, or a values-only XLSX workbook. Up to 5,000 lines and 100 columns.")
+        mb,rows_limit,columns = svc.guard.limits(historical) if svc.interactive() else (32,5000,100)
+        st.write(f"CSV or JSON in UTF-8, or a values-only XLSX workbook. Up to {rows_limit:,} lines and {columns} columns ({mb} MiB).")
         st.markdown("**Required fields**  /  "+", ".join(required))
         st.caption("Order and line IDs identify duplicates. Supplier and product IDs select comparable history. "
                    "Order dates prevent future comparisons. Quantity, price and gross total support arithmetic checks. "
@@ -128,7 +161,7 @@ def intake(work,local,historical=False):
         st.caption("Optional  /  "+", ".join(schema["optional"]))
         st.download_button("Download procurement CSV template",",".join(choices)+"\r\n",
                            "procurement-template.csv","text/csv",on_click="ignore")
-        file = st.file_uploader("Historical file" if historical else "Procurement file",type=["csv","xlsx","json"],max_upload_size=32)
+        file = st.file_uploader("Historical file" if historical else "Procurement file",type=["csv","xlsx","json"],max_upload_size=mb)
     if not file:
         for step in steps[1:]:
             step.info("Choose a file in Upload to start this step.")
@@ -144,11 +177,11 @@ def intake(work,local,historical=False):
         token = ("history-" if historical else "") + file.file_id
         if state.get("upload_token")!=token:
             state.pop("parsed",None)
-            state.sheets = svc.upload(file.getvalue(),ext) if ext==".xlsx" else []
+            state.sheets = svc.upload(file.getvalue(),ext,historical=historical) if ext==".xlsx" else []
             state.upload_token = token
         sheet = st.selectbox("Worksheet",state.sheets,key=token) if ext==".xlsx" else None
         if not state.get("parsed") or state.parsed[-1]!=sheet:
-            state.parsed = svc.upload(file.getvalue(),ext,sheet)
+            state.parsed = svc.upload(file.getvalue(),ext,sheet,historical=historical)
         parsed = state.parsed
         headers,rows = parsed[2:4]
         prefix = f"{token}-{sheet}"
@@ -161,9 +194,9 @@ def intake(work,local,historical=False):
         st.subheader("Identify the source")
         st.caption("Both fields are required. Use stable names so history stays with the right organization and dataset.")
         a,b = st.columns(2)
-        org = a.text_input("Organization",placeholder="Example: Acme Manufacturing",
+        org = a.text_input("Organization",max_chars=128 if svc.interactive() else None,placeholder="Example: Acme Manufacturing",
                            help="The company or business unit that owns the orders.",key=prefix+"-org")
-        dataset = b.text_input("Dataset",placeholder="Example: purchasing-orders",
+        dataset = b.text_input("Dataset",max_chars=128 if svc.interactive() else None,placeholder="Example: purchasing-orders",
                                help="A consistent name for the source or procurement feed.",key=prefix+"-dataset")
         onward(2)
     suggested = map_columns(headers,schema)
@@ -213,7 +246,7 @@ def intake(work,local,historical=False):
                 if value.strip():
                     defaults[UNIT]=value.strip().upper()
             else:
-                units = st.text_area("Product units (JSON)",placeholder='{"P001":"KG","P002":"BOX"}',
+                units = st.text_area("Product units (JSON)",max_chars=500000 if svc.interactive() else None,placeholder='{"P001":"KG","P002":"BOX"}',
                                      help="Use each product ID exactly once. Submitting confirms this mapping.",
                                      key=prefix+"-products")
         if set(required)<=present:
@@ -300,6 +333,20 @@ def intake(work,local,historical=False):
 
 
 def assess(work):
+    if work.company_input:
+        theme.cards({"Input":"Northwind","Lines":len(work.batch.records),"Policy":load("decision")["version"]})
+        st.caption("Synthetic order-time assessment / as of "+str(public_demo.AS_OF))
+        if not work.company_ready:
+            st.info("Prepare the matching synthetic reference before assessing these orders.")
+            if st.button("Go to Reference Intelligence"):
+                go(PAGES[3])
+            return
+        stats,info = public_demo.details(work)
+        st.caption("Synthetic history cutoff "+stats["cutoff"])
+        intelligence.calibration_summary(info)
+        if st.button("Assess synthetic orders",type="primary"):
+            execute(work,lambda:public_demo.assess(work))
+        return
     theme.cards({"Input": "External" if work.local else "Demo", "Lines":len(work.batch.records) if work.local else "Choose size", "Policy":load("decision")["version"]})
     st.info("Order-time excludes actual delivery. Retrospective needs orders completed by the reference date.")
     if not work.local:
@@ -313,12 +360,12 @@ def assess(work):
     if work.active_reference:
         available = intelligence.check(work,mode,reference)
     else:
-        available = svc.compatibility(work.batch,mode,reference)[0] is not None
+        available = not svc.interactive() and svc.compatibility(work.batch,mode,reference)[0] is not None
     if available and not work.active_reference:
         st.success("Administrator model metadata and historical source match. Final checks run during assessment.")
     elif not available:
         st.warning("No compatible external model and historical source were found. DGuard cannot establish a reliable baseline. Structurally valid rows are held for review. Demo evidence is never used.")
-    use = st.radio("Evidence source",(["Active private reference" if work.active_reference else "Administrator history and model"] if available else [])+["No history"])
+    use = st.radio("Evidence source",(["Active session reference" if svc.interactive() else "Active private reference" if work.active_reference else "Administrator history and model"] if available else [])+["No history"])
     st.caption("Ready for full compatibility checks" if available and use!="No history" else "Ready for validation with uncertainty holds")
     if st.button("Assess active input",type="primary"):
         execute(work,lambda:work.external(mode,reference, use!="No history"))
@@ -328,28 +375,33 @@ def main():
     theme.setup()
     state = st.session_state
     local = os.getenv("DGUARD_MODE")=="local"
-    if "workspace" in state and state.get("local_enabled")!=local:
+    if "workspace" in state and state.get("server_mode")!=os.getenv("DGUARD_MODE"):
         state.workspace.reset()
         state.clear()
     if "workspace" not in state:
-        state.local_enabled = local
+        state.server_mode = os.getenv("DGUARD_MODE")
         state.workspace = svc.Workspace()
     work = state.workspace
     if "jump" in state:
         state.page = state.pop("jump")
-    page = theme.shell(work,local,VERSION,PAGES)
+    page = theme.shell(work,local,VERSION,PAGES,svc.interactive())
     try:
+        if svc.interactive():
+            st.warning("Public demonstration environment. Upload only synthetic or non-confidential procurement data. Do not upload sensitive organizational information.")
+        elif not local:
+            st.info("Public demonstration / synthetic data only. Start the calibrated example in Data Intake. "
+                    "Use fictional reviewer names and notes. Do not enter confidential information.")
         if page!=PAGES[0]:
             st.title(page)
         if page==PAGES[0]:
             home(work,local)
         elif page==PAGES[1]:
-            intake(work,local)
+            intake(work,local or svc.interactive())
         elif page==PAGES[3]:
-            if local:
+            if local or svc.interactive():
                 intelligence.panel(work,intake)
             else:
-                st.info("Private references and training are disabled in public mode.")
+                public_reference(work)
         elif page==PAGES[4]:
             assess(work)
         elif page==PAGES[9]:

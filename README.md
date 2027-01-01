@@ -15,7 +15,7 @@ An order for 26 units at 1,630 INR can total exactly 42,380 INR and still deserv
 
 DGuard checks each purchase order line before it enters Silver. It preserves the source, checks business rules, compares earlier purchases, scores unusual combinations with Isolation Forest and records why the line was released, held or isolated.
 
-[Run the dashboard](#installation) · [Try two files](#guided-example) · [Investigate a decision](#decision-center) · [Inspect the evidence](#evaluation)
+[Deployment](#deployment) | [Run the dashboard](#installation) · [Try two files](#guided-example) · [Investigate a decision](#decision-center) · [Inspect the evidence](#evaluation)
 
 ![Synthetic company assessment with four reconciled routes and review drivers](docs/screenshots/guide/integrated.png)
 
@@ -137,6 +137,30 @@ DGUARD_MODE=local python -m streamlit run streamlit_app.py --server.address 127.
 
 Use `DGUARD_MODE=public` instead for synthetic-only access. The dashboard requires no paid API. Package installation needs a package index or local wheels.
 
+## Deployment
+
+The root [Streamlit entrypoint](streamlit_app.py) defaults to a **synthetic-only public demonstration**. No published URL is claimed. For Streamlit Community Cloud, use the approved revision on branch `main`, file `streamlit_app.py`, Python 3.12 and the server setting below. Leave `DGUARD_MODE` unset or set it to `public` for synthetic-only access. The root `requirements.txt` installs this package with its dashboard dependencies. See the [deployment checklist](docs/DEPLOYMENT.md).
+
+**Public interactive mode.** In the existing Community Cloud app settings, use this top-level Secrets entry.
+
+```toml
+DGUARD_MODE = "public_interactive"
+```
+
+Public demonstration environment. Upload only synthetic or non-confidential procurement data. Do not upload sensitive organizational information.
+
+In **Reference Intelligence**, upload earlier orders, identify the organization and dataset, map and resolve fields, validate, train and choose **Activate session reference**. Check the chronological calibration dates and threshold. In **Data Intake**, upload later orders for the same source and activate them. Profile, assess with the session reference, inspect the routes, review flagged lines and download Accept from Decision Overview. Home still offers **Run Synthetic Demo**.
+
+CSV, flat JSON and simple values-only XLSX files are limited to 10 MiB each, 50 columns, 5,000 historical or 1,000 assessment rows. Training is explicit and rate limited. References stay in the visitor session. No private key or administrator bundle is available. Use **Reset session** then **Clear Session Data** when finished. Refresh or restart can lose work. Clearing is not a secure erasure guarantee. See [deployment](docs/DEPLOYMENT.md) for capacity and upload restrictions.
+
+**Synthetic-only public walkthrough.** In Data Intake click **Load synthetic orders**. Inspect Data Profiling, then open Reference Intelligence and click **Prepare synthetic reference**. Review the historical screening and calibration. In Reliability Assessment click **Assess synthetic orders**. Explore all four routes, inspect a transaction, record a fictional review and export Accept lines in Decision Overview. The quick Home examples remain separate.
+
+![Public synthetic assessment with 100 reconciled lines](docs/screenshots/guide/public-overview.png)
+
+In synthetic-only mode visitors cannot supply uploads, private keys, model files, training choices or filesystem paths. Only the fixed generated pair feeds the public calibrated workflow. The first preparation takes longer than reuse. Concurrent work can queue. Session results and review notes are temporary. Use fictitious text only.
+
+**Private local operation.** Run the [local launch commands](#windows-powershell) on a trusted machine. Use the [guided example](#guided-example) with approved historical and later company files in place of the example CSVs. Keep scope identifiers identical and use the appropriate assessment date. Never enable local mode on a public deployment.
+
 ## Guided example
 
 The generator writes synthetic files under `data/company/`. Git excludes them. Alternatively open **Reference Intelligence → Download synthetic company example**. Keep `assessment_labels.csv` aside for evaluation. Never upload it as either input.
@@ -170,7 +194,7 @@ The **Workspace** group runs from Home through Data Profiling, **Intelligence** 
 
 ### Data Intake
 
-**Prepare the new lines.** In public mode use the synthetic controls. In local mode the wizard accepts up to 5,000 records, 100 columns and 32 MiB per file. Expanded XLSX content is capped at 128 MiB.
+**Prepare the new lines.** In synthetic-only mode use the synthetic controls. In local mode the wizard accepts up to 5,000 records, 100 columns and 32 MiB per file. Expanded XLSX content is capped at 128 MiB.
 
 | Step | Action and consequence |
 |---|---|
@@ -211,7 +235,7 @@ For example, inspect repeated order lines before treating them as errors. Only v
 
 ### Reference Intelligence
 
-**Build a reusable private baseline.** Public mode disables this workflow. Choose purchases approved by the organization. Approval is an operational responsibility. There is no independent approval check in the file picker.
+**Build a reusable private baseline.** Interactive visitors can train and activate a session reference. Saving or reopening a private bundle requires local mode. Choose purchases approved by the organization. Approval is an operational responsibility. There is no independent approval check in the file picker.
 
 **Create a reference version.** Use the same Upload, Source, Mapping and Resolve controls as Data Intake, but select the historical file. Under **Validate**, choose **Training mode** and **Validate historical records**. This reconstructs chronological evidence and determines usable examples without fitting the model.
 
@@ -238,7 +262,7 @@ For example, inspect repeated order lines before treating them as errors. Only v
 
 ### Reliability Assessment
 
-**Choose when the decision is being made.** With no external input the page offers demo controls. With an active external batch, check the scope, line count, policy version and selected reference. Select **Mode**, **Assessment reference date** and **Evidence source**.
+**Choose when the decision is being made.** With the fixed Northwind example loaded, use **Assess synthetic orders** after preparing its reference. Without a selected company input the page offers demo controls. With an active external batch, check the scope, line count, policy version and selected reference. Select **Mode**, **Assessment reference date** and **Evidence source**.
 
 | Mode | Evidence available |
 |---|---|
@@ -701,7 +725,7 @@ This is a selected source map. Generated datasets, private model bundles, report
 
 ## Verification
 
-The local Windows checkout passed **197 tests** with zero failures and **200/200 retained research fingerprints**. The package dependency check reported no broken requirements. These are local observations. The [workflow](.github/workflows/ci.yml) configures Python 3.12 on Windows and Ubuntu for tests, public-mode smoke checks, synthetic CLI routing and reuse, builds and wheel inspection. Remote CI status is unverified.
+The Windows release candidate passed **212 tests** (199 existing and 13 interactive checks) with zero failures and **200/200 retained research fingerprints**. The package dependency check reported no broken requirements. These are local observations. The [workflow](.github/workflows/ci.yml) configures Python 3.12 on Windows and Ubuntu for tests, public-mode smoke checks, synthetic CLI routing and reuse, builds and wheel inspection. Check the workflow on the exact release commit before publishing.
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -726,7 +750,7 @@ The command above verifies retained evidence. The following optional reproductio
 
 ## Security
 
-- **Public mode** permits synthetic data only. Only the exact setting `DGUARD_MODE=local` enables private dashboard operations. Keep local mode on loopback with a trusted operator. The mode setting is not authentication.
+- **Public mode** defaults to synthetic data only. Public interactive mode also accepts non-confidential demonstration uploads. Only the exact setting `DGUARD_MODE=local` enables private dashboard operations. Keep local mode on loopback with a trusted operator. The mode setting is not authentication.
 - **Private history** persists under `%LOCALAPPDATA%\DGuard\references` on Windows, falling back to `~/DGuard/references` when LOCALAPPDATA is absent. Restrict access. Bundles include the original uploaded source. Use only locally trusted keys and joblib artifacts. Integrity hashes do not authenticate the creator.
 - **Scope and time** are checked independently. A reference cannot be used simply because its headers match. Training is explicit. The built-in synthetic demo initializes its own resources separately.
 - **Retention** differs by interface. Dashboard assessment files are temporary. Reset removes the session workspace. Saved references persist. Replay protection applies within the relevant workspace, scope and mode. Separate dashboard sessions do not share a release ledger. Use a fixed private CLI workspace when persistent publication history is required.

@@ -39,7 +39,8 @@ jobs:
         run: |
           import json, tempfile, subprocess
           from pathlib import Path
-          with tempfile.TemporaryDirectory() as root:
+          with tempfile.TemporaryDirectory() as tmp:
+              root = str(Path(tmp).resolve())
               def cli(*args):
                   return subprocess.check_output(["dguard","--home",root,*args],text=True)
               print(cli("--version"))

@@ -1,5 +1,5 @@
 """Server-owned workspace and structured adapters. No shared user-data caches."""
-from contextlib import closing
+from contextlib import closing, ExitStack
 import csv
 from datetime import date
 from hashlib import sha256
@@ -16,6 +16,7 @@ import pandas as pd
 import yaml
 
 from .. import application, demo, ingestion, ml_model, routing
+from . import public_limits as guard
 from .resolution import prepare
 from ..schema_mapping import CONFIG, load
 
@@ -31,7 +32,9 @@ class Workspace:
         self.temp = TemporaryDirectory(prefix="dg-")
         self.root = Path(self.temp.name).resolve()
         self.lock = Lock()
-        self.active_reference = None
+        self.active_reference = self.session_reference = None
+        self.company_input = False
+        self.company_ready = False
         self.demo_size = 96
         self.batch = self.profile = self.result = self.table = self.folder = None
         self.local = False
@@ -42,6 +45,9 @@ class Workspace:
     def reset(self):
         with self.lock:
             self.temp.cleanup()
+            self.active_reference = self.session_reference = None
+            self.batch = self.result = self.table = self.profile = self.folder = None
+            self.history = {}
 
     def demo_home(self):
         return self.root/str(self.demo_size)
@@ -55,26 +61,36 @@ class Workspace:
             home = self.demo_home()/"demo"
             batch = ingestion.ingest(home/"orders.csv",**demo.SCOPE).batch
             self.publish(batch,info["assessment"],False)
+            self.company_input = False
             return info["initialization"]
 
     def intake(self, parsed, scope, explicit, defaults, single=False, products=None):
-        require_local()
+        require_upload()
         batch = prepare(parsed,scope,explicit,defaults,single,products)
+        self.company_input = False
         self.batch, self.local = batch, True
         self.mode, self.history = None, {}
         self.profile = self.result = self.table = self.folder = self.selected = None
 
     def external(self, mode, reference, use_history):
-        require_local()
-        with self.lock:
-            if not self.local:
+        require_upload()
+        with self.lock, ExitStack() as stack:
+            if interactive():
+                stack.enter_context(guard.operation(_init))
+            if mode not in demo.MODES or not self.local:
                 raise ValueError
             version = self.active_reference if use_history else None
             if version:
-                from .reference import compatible
-                history,models = compatible(version,self.batch,mode,reference)
+                from .reference import for_assessment
+                history,models = for_assessment(self,mode,reference)
+                if interactive():
+                    # Only this session's server-fitted estimator enters the trusted adapter.
+                    target = Path(stack.enter_context(TemporaryDirectory(dir=self.root)))
+                    with application.workspace(target,target):
+                        ml_model.save(models,dict(self.session_reference[2]))
+                    models = target
             else:
-                history, models = compatibility(self.batch,mode,reference) if use_history else (None,None)
+                history, models = compatibility(self.batch,mode,reference) if use_history and not interactive() else (None,None)
             if use_history and history is None:
                 raise ValueError
             meta = self.batch.metadata
@@ -127,6 +143,15 @@ class Workspace:
             routing.review(self.folder.parent.name,self.folder.name,key,reviewer,action,reason)
 
 
+def interactive():
+    return os.getenv("DGUARD_MODE") == "public_interactive"
+
+
+def require_upload():
+    if not interactive():
+        require_local()
+
+
 def require_local():
     if os.getenv("DGUARD_MODE")!="local":
         raise PermissionError
@@ -138,9 +163,14 @@ def limits():
     return cfg
 
 
-def upload(data,ext,sheet=None):
-    require_local()
-    cfg = limits()
+def upload(data,ext,sheet=None,*,historical=False):
+    require_upload()
+    if interactive():
+        return guard.parse(data,ext,sheet,historical,_upload)
+    return _upload(data,ext,sheet,limits())
+
+
+def _upload(data,ext,sheet,cfg):
     if not data or len(data)>cfg["max_bytes"] or ext not in (".csv",".json",".xlsx"):
         raise ingestion.Reject("Supply a nonempty supported file within the byte limit")
     if ext==".xlsx" and not sheet:

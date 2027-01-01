@@ -13,7 +13,9 @@ $env:DGUARD_MODE = "public"
 
 Visit the Local URL printed in the terminal. Stop with Ctrl+C. No network deployment
 is required. The public setting controls input permissions independently of binding.
-Any value except the exact string local selects synthetic-only behavior.
+Use public_interactive for temporary visitor uploads and local only for trusted private use. Other values select synthetic-only behavior.
+
+See [deployment](DEPLOYMENT.md) for the calibrated public example and hosting checks.
 
 ## First walkthrough
 
@@ -124,11 +126,11 @@ distributions and inspects packaged configuration. It uploads no audit evidence.
 Run python -m pytest -q in the editable dashboard test environment for local checks.
 
 The root requirements.txt installs the local package plus dashboard extras without
-the Windows constraints file. Use streamlit_app.py as the later entry point.
+the Windows constraints file. Use streamlit_app.py as the deployment entry point.
 No ignored research assets are required. The optional research.yaml is generated
 by scripts/summarize_research.py only from retained verified results. It contains
 aggregates, run provenance and hashes. See [research](RESEARCH.md) for limitations.
 Before hosting, verify Linux CI, available resources, version resolution, cold-start
-behavior and concurrency limits. Keep DGUARD_MODE public and omit external model
+behavior and concurrency limits. Choose public or public_interactive and omit external model
 and history settings. Start with one small session. Local peaks near 250 MiB exclude
 parallel sessions and browser memory. Measure again on the target before scaling.

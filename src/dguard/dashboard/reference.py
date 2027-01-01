@@ -50,7 +50,14 @@ def calibrate(scores, settings):
 
 
 def screen(parsed, options, mode):
-    svc.require_local()
+    svc.require_upload()
+    if svc.interactive():
+        with svc.guard.operation(svc._init):
+            return _screen(parsed,options,mode)
+    return _screen(parsed,options,mode)
+
+
+def _screen(parsed,options,mode):
     batch = prepare(parsed, **options)
     if list(options["scope"]) == list(demo.SCOPE.values()):
         raise ValueError("The demo scope is reserved. Use your own organization and dataset.")
@@ -103,12 +110,19 @@ def screen(parsed, options, mode):
                  pairs=len({(r["supplier_id"],r["product_id"]) for r in records if r.get("supplier_id") and r.get("product_id")}))
     stats.update(training=len(training),calibration=len(calibration),policy=settings,
                  training_end=str(end),calibration_start=str(split))
-    return dict(stats=stats,options=options,source=parsed[0],ext=parsed[1],sheet=parsed[-1],
+    return dict(batch=batch,stats=stats,options=options,source=parsed[0],ext=parsed[1],sheet=parsed[-1],
                 batch_id=batch.metadata["batch_id"],rows=training,calibration=calibration)
 
 
 def train(draft):
-    svc.require_local()
+    svc.require_upload()
+    if svc.interactive():
+        with svc.guard.operation(svc._init, training=True):
+            return _train(draft)
+    return _train(draft)
+
+
+def _train(draft):
     s = draft["stats"]
     if s["training"]<s["minimum"]:
         raise ValueError("Too few eligible records. Add earlier comparable orders.")
@@ -211,7 +225,39 @@ def open_version(version, *, metadata_only=False):
 
 
 def compatible(version, target, mode, asof):
-    history,folder,info,stats = open_version(version)
+    return _check(open_version(version),target,mode,asof)
+
+
+def activate(work,draft,trained):
+    if not svc.interactive():
+        version = save(draft,trained)
+        open_version(version)
+        work.active_reference = version
+        return
+    model,info = trained
+    if (info["source_batch"] != draft["batch_id"] or not calibrated(info)
+            or info["config"]["mode"] != draft["stats"]["mode"]):
+        raise ValueError("Validate and train the same historical source.")
+    work.session_reference = draft["batch"],model,info,draft["stats"]
+    work.active_reference = "session-"+info["training_fingerprint"][:10]
+
+
+def selected(work):
+    if not svc.interactive():
+        return open_version(work.active_reference,metadata_only=True)
+    if not work.session_reference or not work.active_reference:
+        raise ValueError("Activate a reference in this session first.")
+    return work.session_reference
+
+
+def for_assessment(work,mode,asof):
+    if svc.interactive():
+        return _check(selected(work),work.batch,mode,asof)
+    return compatible(work.active_reference,work.batch,mode,asof)
+
+
+def _check(bundle,target,mode,asof):
+    history,folder,info,stats = bundle
     for field in ("organization","dataset","schema_version","business_key"):
         if history.metadata[field]!=target.metadata[field]:
             raise ValueError("Reference mismatch for "+field+". Choose the correct source.")
