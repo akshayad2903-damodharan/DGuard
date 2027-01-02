@@ -8,7 +8,7 @@
 
 [![Launch DGuard](https://img.shields.io/badge/Launch%20DGuard-0D9488?style=for-the-badge)](https://dguard-intelligence.onrender.com/)
 
-**Primary:** [Render](https://dguard-intelligence.onrender.com/) · **Backup:** [Streamlit Community Cloud](https://dguard-intelligence.streamlit.app/)
+**Primary Deployment:** [Render](https://dguard-intelligence.onrender.com/) · **Backup Deployment:** [Streamlit Community Cloud](https://dguard-intelligence.streamlit.app/)
 
 Upload historical purchases and train a reference model in **Reference Intelligence**. Then upload a separate assessment dataset in **Data Intake**, run **Reliability Assessment** to detect anomalies, and review **Accept**, **Flag** and **Quarantine** decisions in **Decision Center**.
 
