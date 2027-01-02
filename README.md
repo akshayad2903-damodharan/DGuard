@@ -4,6 +4,16 @@
 
 **Explainable procurement data reliability with organization-specific historical learning**
 
+## Live Application
+
+[![Launch DGuard](https://img.shields.io/badge/Launch%20DGuard-0D9488?style=for-the-badge)](https://dguard-intelligence.onrender.com/)
+
+**Primary:** [Render](https://dguard-intelligence.onrender.com/) · **Backup:** [Streamlit Community Cloud](https://dguard-intelligence.streamlit.app/)
+
+Upload historical purchases and train a reference model in **Reference Intelligence**. Then upload a separate assessment dataset in **Data Intake**, run **Reliability Assessment** to detect anomalies, and review **Accept**, **Flag** and **Quarantine** decisions in **Decision Center**.
+
+Use only synthetic or non-confidential data. If Render is waking up after inactivity, allow about a minute for the app to open.
+
 ![Python](https://img.shields.io/badge/Python-3.12%2B-0F172A)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.69.0-0D9488)
 ![pandas](https://img.shields.io/badge/pandas-3.1.2-0F172A)
@@ -139,7 +149,17 @@ Use `DGUARD_MODE=public` instead for synthetic-only access. The dashboard requir
 
 ## Deployment
 
-The root [Streamlit entrypoint](streamlit_app.py) defaults to **public interactive** with session-scoped uploads and optional synthetic demos. For Streamlit Community Cloud, use the approved revision on branch `main`, file `streamlit_app.py`, Python 3.12 and the optional server setting below. Explicit `DGUARD_MODE=public` restricts the app to synthetic data. The root `requirements.txt` installs this package with its dashboard dependencies. See the [deployment checklist](docs/DEPLOYMENT.md).
+### Render (primary)
+
+[DGuard on Render](https://dguard-intelligence.onrender.com/) uses the root [Streamlit entrypoint](streamlit_app.py). It defaults to **public interactive** mode with session-scoped uploads, reference training and optional synthetic demos. To select this mode explicitly, set the Render environment variable `DGUARD_MODE=public_interactive`. Setting `DGUARD_MODE=public` restricts the app to synthetic data. The root `requirements.txt` installs this package with its dashboard dependencies.
+
+[Render's free tier](https://render.com/docs/free) puts the service to sleep after 15 minutes without incoming traffic. The next request can take about a minute to wake it. Free services share 750 instance hours per workspace each calendar month. Local files are temporary, so download results before leaving. A restart or spin-down can end your session and discard your trained reference.
+
+### Streamlit Community Cloud (backup)
+
+Use the [backup application](https://dguard-intelligence.streamlit.app/) if Render is unavailable. Start a new session there and upload your files again. The two deployments do not share trained references or results.
+
+For Community Cloud, use the approved revision on branch `main`, file `streamlit_app.py`, Python 3.12 and the optional server setting below. See the [deployment checklist](docs/DEPLOYMENT.md).
 
 **Public interactive mode.** In the existing Community Cloud app settings, use this top-level Secrets entry.
 
